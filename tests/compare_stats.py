@@ -3,6 +3,9 @@ import csv, json, os, shutil
 from pathlib import Path
 from collections import Counter
 from itertools import combinations_with_replacement
+from statistics import linear_regression
+
+areas=json.loads(Path("areas.json").read_text())
 from playwright.sync_api import sync_playwright
 
 d,u,j=[json.loads(Path(p+'.json').read_text()) for p in ('fires_data','uat_stats','judete_timeseries')]
@@ -29,9 +32,11 @@ def monthly(lo,hi):
 def check_intervals(p):
     cases=[[lo,hi,s] for lo,hi in combinations_with_replacement(years,2) for s in series]
     actual=p.evaluate("""cases=>cases.map(([yf,yt,s])=>{
-        F={yf,yt,src:s.length>1?s:'ALL',dn:s.length===1?s:'ALL'};
-        const {total,peak,month,monthly,frp,night}=summary();
-        return [total,peak?.year,peak?.count,month,monthly,frp.frp_max,frp.frp_mean,night];
+        const {summary,deriveSeries}=window.validation;
+        const z=summary('choro',[],yf,yt,s);
+        const {peak,month,slope,rolling,cumulative}=deriveSeries(z,yf,yt);
+        return [z.count,peak?.year,peak?.count,month,z.monthly??[],z.frp_max,z.frp_mean,z.night,
+                slope,rolling,cumulative];
     })""",cases)
     for (lo,hi,s),row in zip(cases,actual,strict=True):
         label=f'{lo}-{hi} {s}'
@@ -42,8 +47,16 @@ def check_intervals(p):
         compare(label+' n',row[0],total)
         compare(label+' an maxim',row[1],peak)
         compare(label+' n maxim',row[2],values.get(peak))
+        slope=linear_regression(list(values),list(values.values())).slope if len(values)>=2 else None
+        compare(label+' pantă',row[8],slope,1e-8)
+        for i,y in enumerate(range(lo,hi+1)):
+            triple=[values.get(t) for t in range(y-2,y+1)]
+            rolling=sum(triple)/3 if None not in triple else None
+            cumulative=sum(n for t,n in values.items() if t<=y) if y in values else None
+            compare(label+f' medie mobilă {y}',row[9][i],rolling,1e-8)
+            compare(label+f' cumulat {y}',row[10][i],cumulative)
         if s!='ALL':
-            assert row[3:]==[None,[],None,None,None]
+            assert row[3:8]==[None,[],None,None,None]
             continue
         months=monthly(lo,hi)
         check=[x or 0 for x in months]
@@ -59,16 +72,45 @@ def check_intervals(p):
         compare(label+' noapte %',row[7],100*sum(dn[y]['N'] for y in values)/total,1e-8)
     print(len(cases),'interval/series selections')
 
+def check_anomalies(p):
+    """Rebuild eligibility and anomalies without using the JS coverage flags."""
+    refs=list(combinations_with_replacement(years,2))
+    actual=p.evaluate("""refs=>{
+        const {summary,completeness,anomalies,years}=window.validation;
+        const {signatures}=completeness(window.__FIRES__,'ALL');
+        const {yearly}=summary('choro',[],years[0],years.at(-1));
+        return refs.map(([lo,hi])=>anomalies(yearly,
+          yearly.filter(r=>r.year>=lo&&r.year<=hi),signatures));
+    }""",refs)
+    closed=int(d['kpis']['last_update'][:4])
+    sensors={}
+    for y in years:
+        months={r['MONTH'] for r in d['heatmap'] if r['YEAR']==y}
+        if y<closed and months==set(range(1,13)):
+            sensors[y]=frozenset(s for s in series[1:5] if src[y][s]>0)
+    for (lo,hi),row in zip(refs,actual,strict=True):
+        baseline=[y for y in years if lo<=y<=hi]
+        signature=sensors.get(lo)
+        allowed=bool(lo<hi and signature and all(sensors.get(y)==signature for y in baseline))
+        label=f'referință {lo}-{hi}'
+        compare(label+' eligibilă',int(row is not None),int(allowed))
+        if not allowed:continue
+        mean=sum(a[y] for y in baseline)/len(baseline)
+        compare(label+' medie',row['mean'],mean,1e-8)
+        for y,delta in zip(years,row['delta'],strict=True):
+            compare(label+f' abatere {y}',delta,a[y]-mean if sensors.get(y)==signature else None,1e-8)
+    print(len(refs),'anomaly reference periods')
+
 def check_areas(p):
-    p.evaluate('async()=>{await loadUATData()}')
     totals=Counter()
     for r in u['uat_year']:totals[r['UAT_CC']]+=r['count']
     pairs=list(combinations_with_replacement(sorted(totals),2))
     got=p.evaluate("""pairs=>{
-        F={yf:years[0],yt:years.at(-1),src:'ALL',dn:'ALL'};
+        const {summary,deriveSeries,years}=window.validation;
         return pairs.map(([x,y])=>{
-            SEL_JUD1=x;SEL_JUD2=x===y?'':y;
-            const z=summary();return [z.total,z.peak.year,z.peak.count,z.month,z.frp.frp_max,z.frp.frp_mean];
+            const z=summary('choro',[...new Set([x,y])],years[0],years.at(-1));
+            const {peak,month}=deriveSeries(z,years[0],years.at(-1));
+            return [z.count,peak.year,peak.count,month,z.frp_max,z.frp_mean];
         });
     }""",pairs)
     for (x,y),vals in zip(pairs,got,strict=True):
@@ -86,15 +128,15 @@ def check_areas(p):
         for i,k in enumerate(['n','an','max','luna index','FRP max','FRP mediu']):
             compare(f'{x}+{y} {k}',vals[i],want[i],1e-8 if i>=4 else 0)
     print(len(pairs),'single counties and pairs')
-    p.evaluate("SEL_JUD1=SEL_JUD2=''")
     stats=Counter()
     for r in u['uat_year']:stats[r['UAT_SIRUTA']]+=r['count']
-    data=p.evaluate("""()=>UAT_STATS.by_uat.map(r=>{
-        SEL_JUD1=r.UAT_CC;SEL_UAT=r.UAT_SIRUTA;
-        const z=summary();
-        return [r.UAT_SIRUTA,z.total,z.frp.frp_mean,z.frp.frp_max];
+    data=p.evaluate("""()=>window.validation.uat.by_uat.map(r=>{
+        const {summary,years}=window.validation;
+        const z=summary('uat',[r.UAT_SIRUTA],years[0],years.at(-1));
+        return [r.UAT_SIRUTA,z.count,z.frp_mean,z.frp_max];
     })""")
     lookup={r['UAT_SIRUTA']:r for r in u['by_uat']}
+    assert len(data)==len(lookup)==len(stats)
     for code,n,mean,mx in data:
         compare('UAT '+code,n,stats[code])
         compare('UAT '+code+' FRP mediu',mean,lookup[code]['frp_sum']/stats[code],1e-8)
@@ -103,16 +145,18 @@ def check_areas(p):
 
 def check_maps(p):
     scenarios=p.evaluate("""()=>{
+      const {years,rows}=window.validation;
       const tests=[];
       for(const y of [null,...years]){
-        TMODE=y?'year':'all';if(y)el('yslider').value=y;
-        for(ALAYER of Object.keys(layers)){
-          const data=ALAYER==='uat'?getUatDataFiltered(''):ALAYER==='choro'?getJudetData():getGridData();
-          for(const m of Object.keys(MLABELS)){
+        const lo=y??years[0],hi=y??years.at(-1);
+        const choro=rows('choro',lo,hi),uat=rows('uat',lo,hi),grid=rows('grid',lo,hi);
+        for(const [layer,data] of Object.entries({choro,uat,grid,heat:grid,points:grid})){
+          for(const m of ['count','frp_max','frp_sum','frp_mean','density']){
             if(!data.every(r=>Number.isFinite(r[m])))continue;
-            const v=data.map(r=>mVal(r,m));
-            const order=ranked(m).slice(0,10).map(r=>[r.UAT_SIRUTA||r.JUDET_CODE,r[m]]);
-            tests.push([y,ALAYER,m,Math.min(...v),Math.max(...v),v.reduce((x,y)=>x+y,0)/v.length,order]);
+            const v=data.map(r=>r[m]);
+            const order=(layer==='uat'?uat:choro).filter(r=>Number.isFinite(r[m]))
+              .sort((a,b)=>b[m]-a[m]).slice(0,10).map(r=>[r.id,r[m]]);
+            tests.push([y,layer,m,Math.min(...v),Math.max(...v),v.reduce((x,y)=>x+y,0)/v.length,order]);
           }
         }
       }return tests;
@@ -123,8 +167,12 @@ def check_maps(p):
         ua=table(u['uat_year' if y else 'by_uat'])
         co=table(d['judet_year' if y else 'by_judet'])
         gr=table(d['grid_time' if y else 'grid'])
+        for name,group,key in [('uat',ua,'UAT_SIRUTA'),('choro',co,'JUDET_CODE')]:
+            for r in group:
+                area=areas[name].get(r[key])
+                if area and area>0:r['density']=100*r['count']/area
         for layer,rows in [('heat',gr),('grid',gr),('points',gr),('choro',co),('uat',ua)]:
-            for m in ['count','frp_max','frp_sum','frp_mean']:
+            for m in ['count','frp_max','frp_sum','frp_mean','density']:
                 if not all(m in r for r in rows):continue
                 count+=1
                 item=next(r for r in scenarios if r[:3]==[y,layer,m])
@@ -138,14 +186,23 @@ def check_maps(p):
                     assert code==r.get('JUDET_CODE',r.get('UAT_SIRUTA'))
                     compare(label+f' #{pos} {code}',value,r[m])
     assert len(scenarios)==count
-    print(count,'valid map scenarios of',20*(1+len(years)))
+    n=sum(row[2]=='density' for row in scenarios)
+    print(count-n,'original map scenarios and',n,'density scenarios')
 
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=shutil.which('chromium'))
     p=b.new_page()
     p.goto(os.getenv('BASE_URL','http://127.0.0.1:8765/'))
-    p.wait_for_function('ready')
+    p.evaluate('''async()=>{
+        const [{defineData,summary,rows},{deriveSeries,completeness,anomalies},uat,area]=await Promise.all([
+            import('./analysis.mjs'),import('./stats.mjs'),
+            fetch('./uat_stats.json').then(r=>r.json()),fetch('./areas.json').then(r=>r.json())]);
+        defineData(window.__FIRES__,window.__JT__,uat,area);
+        const years=window.__FIRES__.daynight.map(r=>r.YEAR).sort((a,b)=>a-b);
+        window.validation={summary,rows,deriveSeries,completeness,anomalies,uat,years};
+    }''')
     check_intervals(p)
+    check_anomalies(p)
     check_areas(p)
     check_maps(p)
     b.close()
