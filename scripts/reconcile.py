@@ -56,6 +56,12 @@ def migrate():
             fixed = MultiPolygon(parts)
             assert fixed.is_valid and abs(poly.area-fixed.area) < 2e-8
             f['geometry'] = mapping(fixed)
+    from shapely import STRtree, Point
+    tree = STRtree([shape(f['geometry']) for f in geo['features']])
+    for p in recent['points']:
+        matches = tree.query(Point(p['lon'],p['lat']),predicate='within')
+        if len(matches) != 1 or geo['features'][matches[0]]['properties']['cc'] != p['jud']:
+            p['unassigned'] = True
     codes = {f['properties']['siruta']:f['properties']['cc'] for f in geo['features']}
     counts = Counter()
     for r in u['uat_year']:

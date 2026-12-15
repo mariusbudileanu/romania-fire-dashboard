@@ -1,0 +1,24 @@
+name: Verify public dashboard
+on:
+  push:
+    tags: ['scientific-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright pillow
+      - run: python -m playwright install chromium
+      - name: Compare release resources with Pages
+        run: python tests/pages.py
+      - name: Test public filters, layers and exports
+        env:
+          BASE_URL: https://mariusbudileanu.github.io/romania-fire-dashboard/
+        run: python tests/browser.py
