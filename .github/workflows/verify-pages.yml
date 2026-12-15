@@ -1,7 +1,7 @@
 name: Verify public dashboard
 on:
   push:
-    tags: ['scientific-v*']
+    tags: ['atlas-v*']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,6 +11,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - run: git fetch --depth=1 origin tag scientific-v1.0.0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
