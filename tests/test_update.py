@@ -1,0 +1,73 @@
+import os
+import sys
+import json
+import shutil
+import unittest
+import tempfile
+from pathlib import Path
+from datetime import datetime,timezone
+from shapely.geometry import box
+from shapely import STRtree
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'scripts'))
+import update_data as api
+
+
+class TestUpdate(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.addCleanup(os.chdir,Path.cwd())
+        os.chdir(tmp.name)
+        for f in (*api.FILES,'uat.geojson','judete_exact.geojson'):
+            shutil.copy(ROOT/f,f)
+        self.now=datetime.fromisoformat(Path('recent_fires.js').read_text().split('"generated":"')[1][:19]).replace(tzinfo=timezone.utc)
+
+    def csv(self,src):
+        bt='brightness' if src=='MODIS_NRT' else 'bright_ti4'
+        sat=dict(MODIS='Terra',SNPP='N',NOAA20='N20',NOAA21='N21')[api.SOURCES[src]]
+        return (f'latitude,longitude,frp,acq_date,acq_time,daynight,satellite,version,confidence,{bt}\n'
+                f'45.9544,22.867,4.24,{self.now.date()},0000,N,{sat},2.0NRT,65,320\n')
+
+    def test_repeat(self):
+        total=lambda:json.loads(Path('fires_data.json').read_text())['kpis']['total']
+        n=total()
+        api.update(self.now,self.csv)
+        self.assertEqual(total(),n+4)
+        api.update(self.now,self.csv)
+        self.assertEqual(total(),n+4)
+
+    def test_fail_closed(self):
+        previous=[Path(f).read_bytes() for f in api.FILES]
+        with self.assertRaises(ValueError):
+            api.update(self.now,lambda s:'' if s=='MODIS_NRT' else self.csv(s))
+        self.assertEqual(previous,[Path(f).read_bytes() for f in api.FILES])
+        data=self.csv('MODIS_NRT')
+        for bad in (data.splitlines()[0],data.replace('4.24','nan'),data.replace('4.24','-1'),
+                    data.replace('0000','2570'),data.replace('45.9544','-91'),data[:-5],
+                    data.replace(str(self.now.date()),'2025-02-29')):
+            with self.assertRaises(ValueError):
+                api.parse_csv(bad,'MODIS',self.now)
+        leap=datetime(2024,2,29,12,tzinfo=timezone.utc)
+        self.assertEqual(len(api.parse_csv(data.replace(str(self.now.date()),'2024-02-29'),'MODIS',leap)),1)
+
+    def test_edges(self):
+        index=(STRtree([box(0,0,1,1),box(1,0,2,1)]),['a','b'])
+        for x,expected in [(0.5,'a'),(1,None),(2.01,None)]:
+            self.assertEqual(api.locate(index,dict(lon=x,lat=0.5)),expected)
+
+    def test_interruption_and_no_secret(self):
+        from datetime import timedelta
+        from unittest.mock import patch
+        with self.assertRaises(ValueError):
+            api.update(self.now+timedelta(days=5),self.csv)
+        with patch.dict(os.environ,{'FIRMS_API_KEY':'example-only'}):
+            with patch('urllib.request.urlopen',side_effect=Exception('example-only')):
+                with self.assertRaises(RuntimeError) as err:
+                    api.fetch('MODIS_NRT')
+                self.assertNotIn('example-only',str(err.exception))
+
+    def test_ambiguous(self):
+        idx=(STRtree([box(0,0,1.1,1),box(1,0,2,1)]),['a','b'])
+        self.assertIsNone(api.locate(idx,dict(lat=.5,lon=1.05)))
