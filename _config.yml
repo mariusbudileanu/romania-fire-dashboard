@@ -1,23 +1,38 @@
-# Jekyll on GitHub Pages. Publish only the app and its two public asset directories.
+# Jekyll 3 checks basenames at each level and treats plain names as
+# prefixes. A bracketed last character makes these exact glob matches.
+theme: null
 exclude:
   - "*"
 include:
-  - index.html
-  - flame.svg
-  - atlas.css
-  - stats.css
-  - icons.mjs
-  - analysis.mjs
-  - map.mjs
-  - exports.mjs
-  - stats.mjs
-  - dashboard.js
-  - geography.js
-  - fires_data.js
-  - judete_timeseries.js
-  - recent_fires.js
-  - uat.geojson
-  - uat_stats.json
-  - areas.json
-  - vendor
-  - basemap
+  - "Inter-LICENSE.tx[t]"
+  - "Lucide-LICENSE.tx[t]"
+  - "analysis.mj[s]"
+  - "areas.jso[n]"
+  - "atlas.cs[s]"
+  - "basema[p]"
+  - "chart.js@4.4.0-LICENSE.tx[t]"
+  - "chart.umd.min.j[s]"
+  - "context.geojso[n]"
+  - "dashboard.j[s]"
+  - "exports.mj[s]"
+  - "fires_data.j[s]"
+  - "flame.sv[g]"
+  - "geography.j[s]"
+  - "icons.mj[s]"
+  - "index.htm[l]"
+  - "inter-latin-ext-wght-normal.woff[2]"
+  - "inter-latin-wght-normal.woff[2]"
+  - "judete_timeseries.j[s]"
+  - "leaflet-heat.j[s]"
+  - "leaflet.cs[s]"
+  - "leaflet.heat@0.2.0-LICENSE.tx[t]"
+  - "leaflet.j[s]"
+  - "leaflet@1.9.4-LICENSE.tx[t]"
+  - "map.mj[s]"
+  - "recent_fires.j[s]"
+  - "relief.web[p]"
+  - "stats.cs[s]"
+  - "stats.mj[s]"
+  - "uat.geojso[n]"
+  - "uat_stats.jso[n]"
+  - "vendo[r]"
