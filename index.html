@@ -272,7 +272,7 @@ footer a:hover{color:var(--accent2)}
 <script>document.write('<script src="fires_data.js?v='+Date.now()+'"><\/script>');</script>
 <script>document.write('<script src="recent_fires.js?v='+Date.now()+'" onerror="console.warn(\'recent_fires.js not found\')"><\/script>');</script>
 <link rel="icon" href="data:,">
-<script src="judete_timeseries.js"></script>
+<script>document.write('<script src="judete_timeseries.js?v='+Date.now()+'"><\/script>');</script>
 <style>
 #chm{max-width:100%}.notice{font-size:.77rem;line-height:1.55;padding:.6rem 2rem;color:#c0d0e4;background:#141e30}
 #map,#live-map{background:#101b2c}
@@ -318,7 +318,7 @@ select{max-width:100%}.card{padding:.8rem}
 </header>
 
 <!-- Modal Despre date -->
-<div id="modal-despre" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:99998;align-items:center;justify-content:center;">
+<div id="modal-despre" role="dialog" aria-modal="true" aria-label="Despre date" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:99998;align-items:center;justify-content:center;">
   <div class="modal-box">
     <div class="modal-header">
       <h2>Despre date</h2>
@@ -333,7 +333,7 @@ select{max-width:100%}.card{padding:.8rem}
       <h3>Ce se poate compara?</h3>
       <p>Detecțiile pot include surse industriale. Arhiva începe în noiembrie 2000. Ultimul an și alte luni pot fi incomplete. Datele recente sunt provizorii (NRT). În 928 de versiuni din martie–decembrie 2026 am găsit 2.813 dintre 23.194 de puncte distincte în afara poligoanelor UAT disponibile. Atribuirea istorică includea vecinul cel mai apropiat până la 0,11°. Aceste statistici descriu fișierele păstrate și nu certifică localizarea fiecărei detecții în România. Nu extrapolați proporția la întreaga arhivă. Limitele sunt generalizate. Lipsa unui rând înseamnă date indisponibile.</p>
       <p>FRP este puterea radiativă estimată în MW. Suma valorilor observate nu măsoară energia eliberată sau suprafața arsă. Brightness este temperatura de strălucire în kelvini. Încrederea MODIS este numerică, iar VIIRS folosește clase. Conversia istorică nu este documentată.</p>
-      <p>Harta are filtre proprii. Graficele acceptă câte o dimensiune suplimentară la intervalul anual. Seria pe decade și histogramele sunt instantanee istorice independente de filtre, cu efective indicate separat.</p>
+      <p>Harta are filtre proprii. Graficele acceptă câte o dimensiune suplimentară la intervalul anual. Seria pe decade și histogramele sunt instantanee istorice. Mediana veche de 5 MW provine din lotul de 434.997 și nu se poate recalcula din clase. Panta județeană folosește doar anii cu înregistrări și nu corectează schimbarea senzorilor.</p>
     </div>
   </div>
 </div>
@@ -531,7 +531,7 @@ select{max-width:100%}.card{padding:.8rem}
 
     <div class="mgrid">
       <div>
-        <div id="map"></div>
+        <div id="map" aria-label="Hartă de detecții agregate"></div>
         <div class="mleg"><div id="map-note"></div>
           <div class="lgrad" id="map-lgrad"></div>
           <div class="lrow"><span id="leg-min">0</span><span id="leg-mid">—</span><span id="leg-max">—</span></div>
@@ -583,7 +583,7 @@ select{max-width:100%}.card{padding:.8rem}
       <button class="btn-today" onclick="setLiveYesterday()" style="background:rgba(76,201,240,.1);border-color:rgba(76,201,240,.3);color:var(--blue)">Ieri</button>
       <button class="btn-load" onclick="loadLiveData()">▶ Încarcă</button>
       <span class="live-mode-badge nrt" id="live-mode-badge">NRT</span>
-      <span id="live-status">Selectează o dată și apasă Încarcă</span>
+      <span role="status" id="live-status">Selectează o dată și apasă Încarcă</span>
     </div>
 
     <div class="live-grid">

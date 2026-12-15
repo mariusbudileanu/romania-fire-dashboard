@@ -70,6 +70,10 @@ with sync_playwright() as pw:
     p.reload()
     check(total(),next(r['N'] for r in d['daynight'] if r['YEAR']==2019))
     p.click('.btn-reset')
+    choose('f-yt',2000)
+    choose('f-src','NOAA21')
+    check(p.inner_text('#k-tot'),'—')
+    p.click('.btn-reset')
     choose('j-sel1','GL')
     p.wait_for_selector('#j-uat')
     choose('j-uat','75098')
@@ -174,6 +178,17 @@ with sync_playwright() as pw:
         width()
     p.goto(url+'?tab=map&layer=foo&tmode=bad&metric=oops&y=-1')
     check(p.evaluate('[ALAYER,TMODE,getMetric()]'),['heat','all','count'])
+    p.wait_for_function('!!HLAYER')
+    width()
+    shot('mobile-map')
+    p.click('#tab-charts')
+    choose('j-sel1','DJ')
+    p.wait_for_selector('#j-uat')
+    observed=p.inner_text('#jud-trend-badge')
+    ys=[q for q in d['judet_year'] if q['JUDET_CODE']=='DJ']
+    from statistics import linear_regression
+    slope=linear_regression([q['YEAR'] for q in ys],[q['count'] for q in ys]).slope
+    assert abs(float(observed.split(' · ')[1].split(' ')[0].replace(',','.'))-slope)<.00501
     print('Errors',errors[:8])
     assert not errors
     b.close()
