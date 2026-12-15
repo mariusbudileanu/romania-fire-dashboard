@@ -1,0 +1,18 @@
+# Inventar SHA-256
+
+Stare inițială 714d58b. Pentru reproducere într-o copie separată a tagului pre-scientific-714d58b se poate verifica blocul de mai jos cu sha256sum -c.
+
+```
+031b7a091427a1c96949cf597a5263eb79830d1da26ed46b9a2637384896974d  README.md
+a690eb8bbfc37056206665507e16eb89b3b6d421fda9a6da88f6458370eedc06  fires_data.js
+4abd960ea79becd33c95aa4e6873ef5c98be34fa58211fbeb90b0442f6d08878  fires_data.json
+e9f350955b93819409299184d776e3bc0d9cfd77c348e3ce8388c18e104d4ccc  index.html
+862c2e7db98d300fa9857310076309088fc7f1e7d2501a69873fd2af814a2699  judete_exact.geojson
+6e5bfeec134ee697e975fdf11e113c3b0a1aeb3d9eb62bb03c304ea435c055b9  judete_timeseries.js
+dfb81bdbbb06384620389181b5612d98ef1ddb84144e2f5a8cc61848b0397d13  judete_timeseries.json
+a0d40f6847a1de5519a1de30f686c66169906535375d0a7ef44a905bbd5c4561  recent_fires.js
+9c97720b6dd9df6fb03b90149ffb87d4c7a9e205cf99471c479650f32fef9125  uat.geojson
+adf99d86bd6a5a9f5cca1da4ab4528b754dcb086397f8c28c6d6dc60aa2437f2  uat_stats.json
+15a2fedbcc90fc7dbf867f8a28a4b33d66dd797ac1dd0a40e486e1f7e3176fb7  .github/workflows/update_firms.yml
+090d2a59f539dd868ae1357dddc07d4937e882073f6bc844dcfef50afca97cf5  scripts/update_data.py
+```

@@ -1,0 +1,5 @@
+# Publicare și revenire
+
+GitHub Pages publică din main, rădăcina repository-ului. Verifică git ls-remote origin refs/heads/main refs/heads/backup/pre-scientific-714d58b refs/tags/pre-scientific-714d58b. După integrarea schimbărilor concurente rulează testele și verifică registrul. Blochează publicarea pentru CRITICAL sau HIGH care afectează rezultate ori funcții esențiale. Folosește PR cu merge commit, apoi verifică SHA prin API Pages builds/latest și deployments, compară resursele și rulează testele cu adresa publică.
+
+La regresie, verifică ultimele acțiuni FIRMS. Creează git switch -c rollback/scientific origin/main după git fetch origin. Pentru un merge cu doi părinți folosește git revert -m 1 SHA_MERGE. Pentru un commit simplu folosește git revert SHA. Păstrează toate actualizările ulterioare pe ramură separată înainte de a rezolva conflicte. Verifică explicit compatibilitatea schemei cu scriptul vechi și oprește integrarea la conflict de date. Compară cu git diff pre-scientific-714d58b, testează, publică ramura și integrează PR-ul de revenire. Confirmă noul build și indicatorii. Fără reset, force push sau ștergerea detecțiilor.
