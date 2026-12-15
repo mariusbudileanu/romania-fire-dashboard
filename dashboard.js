@@ -87,7 +87,7 @@ const GC='rgba(76,201,240,0.07)';
 // ═══════════════════════════════════════════════════════
 // FILTRE GLOBALE
 // ═══════════════════════════════════════════════════════
-let F={yf:2000,yt:2026,src:'ALL',dn:'ALL'};
+let F={yf:first,yt:last,src:'ALL',dn:'ALL'};
 let SEL_JUD1='', SEL_JUD2='', SEL_UAT='';
 
 function initSelects() {
@@ -265,7 +265,11 @@ function updateJudetStats(){
   const totals=JUD_LIST.map(code=>fullSpan()?D.by_judet.find(r=>r.JUDET_CODE===code):combine(getJudYearSeries(code)));
   const selected=totals[JUD_LIST.indexOf(SEL_JUD1)];
   el('jud-stats-title').textContent=JUD_NAMES[SEL_JUD1]+' · '+F.yf+'–'+F.yt+' · comparație cu media județelor cu date';
-  el('jud-trend-badge').textContent='';
+  const observations=getJudYearSeries(SEL_JUD1);
+  const mid=sum(observations,'YEAR')/observations.length;
+  const ss=observations.reduce((v,r)=>v+(r.YEAR-mid)**2,0);
+  const slope=observations.reduce((v,r)=>v+(r.YEAR-mid)*r.count,0)/ss;
+  el('jud-trend-badge').textContent=ss?'Pantă descriptivă · '+num(slope)+' det./an · '+observations.length+' ani cu date':'Pantă indisponibilă';
   el('jud-stats-grid').innerHTML=Object.keys(MLABELS).map(key=>{
     const rows=totals.filter(r=>r[key]!=null);
     const mean=rows.length?sum(rows,key)/rows.length:null;
@@ -569,9 +573,7 @@ function updateCharts(){
 function exportChart(canvasId, filename) {
   const chart=Object.values(CC).find(c=>c.canvas&&c.canvas.id===canvasId);
   if(!chart) return;
-  const url=chart.toBase64Image('image/png',1);
-  const a=document.createElement('a');
-  a.href=url; a.download=filename+'.png'; a.click();
+  exportCanvas(canvasId,filename);
 }
 function exportCanvas(canvasId, filename) {
   const cvs=document.getElementById(canvasId);
@@ -647,7 +649,8 @@ function setLayer(n){
   el('jud-sep').style.display=n==='uat'?'block':'none';
   el('map').classList.toggle('positron',n==='uat'||n==='choro');
   if(leaving)MAP.fitBounds(country,{animate:false});
-  refreshMap();
+  if(n==='uat'&&el('uat-jud').value&&UAT_STATS)onUatJudChange();
+  else refreshMap();
 }
 function gradient(){
   return ALAYER==='heat'?[[0,'#1a2540'],[.3,'#ff4d1c'],[.6,'#ff8c42'],[1,'#ffd166']]:palette;
@@ -687,7 +690,11 @@ async function refreshMap(){
     [...sel.options].some(o=>o.disabled)?'Opțiunile inactive nu au date complete':'';
   const mx=data.length?Math.max(...data.map(r=>r[m])):0;
   legend(mx,m);
-  if(!data.length)el('map-note').textContent='Fără date pentru această selecție';
+  if(!data.length){
+    el('map-note').textContent='Fără date pentru această selecție';
+    for(const id of ['leg-min','leg-mid','leg-max'])el(id).textContent='—';
+    el('map-lgrad').style.background='#78838e';
+  }
   ({heat:buildHeatLayer,grid:buildGridLayer,points:buildPointsLayer,uat:buildUatLayer,choro:buildChoroLayer})[ALAYER](m);
   buildRank();
   updateURLState();
@@ -840,9 +847,7 @@ function togglePlay(){
 // ── Header badges ─────────────────────────────────────────────────────────
 function updateHeaderBadges() {
   // Totalul real = suma din by_year_src (sursă unică de adevăr)
-  const total = D.by_year_src
-    ? D.by_year_src.reduce((s,r)=>s+['MODIS','SNPP','NOAA20','NOAA21'].reduce((ss,k)=>ss+(r[k]||0),0),0)
-    : (D.kpis.total || D.kpis.total);
+  const total = D.by_year_src.reduce((s,r)=>s+['MODIS','SNPP','NOAA20','NOAA21'].reduce((ss,k)=>ss+(r[k]||0),0),0);
   document.getElementById('badge-total').textContent =
     total.toLocaleString('ro-RO') + ' înregistrări';
 
@@ -872,7 +877,7 @@ function yesterdayStr() {
   return d.toISOString().slice(0,10);
 }
 function nDaysAgoStr(n) {
-  const d = new Date(); d.setDate(d.getDate()-n);
+  const d = new Date(); d.setUTCDate(d.getUTCDate()-n);
   return d.toISOString().slice(0,10);
 }
 
@@ -1067,6 +1072,11 @@ async function start(){
     const item=el(id);
     if([...item.options].some(o=>o.value===p.get(k)))item.value=p.get(k);
   };
+  if(!JT||JT.national_stats.total_count!==D.kpis.total){
+    el('scope').textContent='Fișiere de date nesincronizate. Reîncarcă pagina după actualizare.';
+    document.querySelectorAll('.panel,.tabs').forEach(n=>n.style.display='none');
+    return;
+  }
   initSelects();
   el('years').textContent=first+'–'+last;
   el('scope').textContent='Arhivă de detecții termice, nu incendii confirmate. Include atribuiri istorice din afara limitelor UAT și posibile duplicate. Acoperire variabilă și ani parțiali. „—” indică date indisponibile.';
@@ -1077,7 +1087,19 @@ async function start(){
   for(const field of document.querySelectorAll('select,input')){
     field.setAttribute('aria-label',({'f-yf':'An început','f-yt':'An sfârșit','yslider':'An hartă','speedsel':'Viteză'})[field.id]||field.parentNode.querySelector('label')?.textContent||field.id);
   }
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')el('modal-despre').style.display='none';});
+  const dialog=el('modal-despre');
+  const close=dialog.querySelector('button');
+  el('btn-despre').onclick=()=>{dialog.style.display='flex';close.focus();};
+  close.onclick=()=>{dialog.style.display='none';el('btn-despre').focus();};
+  document.addEventListener('keydown',e=>{
+    if(dialog.style.display!=='flex')return;
+    if(e.key==='Escape')close.click();
+    if(e.key==='Tab'){e.preventDefault();close.focus();}
+  });
+  document.querySelectorAll('.card canvas').forEach(c=>{
+    c.setAttribute('role','img');
+    c.setAttribute('aria-label',c.closest('.card').querySelector('.ctitle').textContent);
+  });
   updateHeaderBadges();buildFRPChart();buildConfChart();buildTable();
   applyFilters();
   if(p.has('j1')||p.has('j2'))onJudetChange();
@@ -1091,8 +1113,14 @@ async function start(){
   ready=true;
   const tab=['charts','map','live'].includes(p.get('tab'))?p.get('tab'):p.has('layer')?'map':'charts';
   switchTab(tab);
-  if(tab==='map'&&ALAYER==='uat'&&el('uat-jud').value)onUatJudChange();
-  window.addEventListener('resize',()=>{if(window.CURRENT_TAB==='charts')buildHeatmap();});
+
+  window.addEventListener('resize',()=>{
+    if(window.CURRENT_TAB==='charts')buildHeatmap();
+    if(MAP&&window.CURRENT_TAB==='map'){
+      MAP.invalidateSize();
+      MAP.fitBounds(UALAYER?.getBounds().isValid()?UALAYER.getBounds():country,{animate:false});
+    }
+  });
 }
 start();
 

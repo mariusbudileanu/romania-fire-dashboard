@@ -1,7 +1,7 @@
-# Stare
+# Stare a proiectului
 
-Etapa 00 verificată, vezi audit/01_BASELINE_AND_BACKUP.md. Lucru pe codex/cloud-scientific-stabilization. Nu integra fără reconcilierea seriilor 431009, 434997 și 458518 și teste. Politica Cloud refuză domeniul public Pages și documentația NASA. Actualizarea poate modifica main.
+Versiunea stabilizată pentru arhiva de 458.518 rânduri a trecut validarea locală. Consultați audit/10_EXECUTIVE_SUMMARY.md, audit/05_BUG_REGISTER.csv și HANDOVER.md. Testele și capturile au fost realizate pe ramura codex/cloud-scientific-stabilization. Baza este 714d58b299defcc27fe1e1d77ad2e561f1acc2a6, cu ramură backup/pre-scientific-714d58b și tag pre-scientific-714d58b verificate pe GitHub.
 
-Etapele 01–03 și 06 în curs. scripts/reconcile.py a migrat starea inițială o singură dată. scripts/validate.py confirmă închiderea totalurilor la 458518. Nu se dispune de seria brută integrală. Trei geometrii reparate. Interfața trebuie sincronizată înainte de integrare.
+Etapele 00–09 sunt documentate. Propunerea 11 este separată de aplicație. Pentru etapa 10, verificați PR-ul ramurii, tagul scientific-v1.0.0, buildul Pages și jobul Verify public dashboard. Dacă tagul lipsește, verificați mai întâi dacă PR-ul este integrat. Nu repetați migrarea pe datele noi. SHA-urile și rezultatul post-publicare se consemnează în raportul de publicare sau în release-ul GitHub.
 
-Etapele 04–08. Harta și exporturile locale funcționează pe fundalul vectorial județean. Testele au trecut la 458518 rânduri (33.269 comparații, 50 configurații redate, 30 protejate). Vezi tests/ și audit/images. La testul GIS, 2813 dintre 23194 poziții istorice distincte nu au corespondent în UAT. Se prezintă numai ca arhivă atribuită, cu avertisment. Metadate oficiale consultate prin NASA GIBS Worldview 82bf140. Înainte de publicare finalizează registrul, repetă testele și verifică main. Test post-publicare prin verify-pages.yml la tag scientific-v*.
+Rămân deschise R25–R27. Prioritatea următoare este achiziția arhivei brute și a limitelor de referință. Datele curente sunt arhivate și pot include atribuiri externe sau duplicate.

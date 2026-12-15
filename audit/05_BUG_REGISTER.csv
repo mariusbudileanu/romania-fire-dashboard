@@ -1,0 +1,28 @@
+ID,Severitate,Componentă,Dovezi,Cauză,Impact,Soluție propusă,Implementare,Test,Stare
+R01,CRITICAL,Județe,434997 față de 458518,Importatorul omite județele,Clasamente incomplete,Reagregare UAT,Recalcul pe cod și an,validate + compare_stats,REMEDIAT
+R02,CRITICAL,Grilă anuală,5225 față de 28746 în 2026,Seria anuală nu primea date,Subestimare spațială,Reconciliere pe celulă,Diferență cumul minus anii anteriori,validate + compare_stats,REMEDIAT
+R03,HIGH,FRP,Media 2026 blocată la 7.22,Suma rămânea neschimbată,Valoare curentă nejustificată,Ascundere la lipsă,Eliminare valori anuale neidentificabile și protecție în import,compare_stats,REMEDIAT
+R04,HIGH,Medii,987 UAT și 1057 celule,Rotunjiri repetate,Clasamente inexacte,Calcul din sumă,Recalcul pe nivel și acumulare la precizie extinsă,validate,REMEDIAT
+R05,HIGH,KPI,Medie județeană etichetată mediană,Substituire valori,Comparații false,Declarare metodă,Medie ponderată și mediană istorică documentată,compare_stats,REMEDIAT
+R06,HIGH,Selecții,Sursa și D/N nu filtrau coerent,Nu există distribuții comune,Indicatori din alte populații,Filtre exclusive,Dezactivare defalcări și grafic sincronizat,browser + compare_stats,REMEDIAT
+R07,HIGH,Selecții UAT,Selecția nu schimba indicatorii,SEL_UAT ignorat,Valori de județ pentru UAT,Utilizare uat_year,Serii și KPI pe SIRUTA,3157 selecții,REMEDIAT
+R08,HIGH,Comparații,Total dublat sau vârf parțial,Același județ și vârf din seria 1,Număr eronat,Unicitate și însumare,Validare selecție și maxim combinat,903 cazuri,REMEDIAT
+R09,HIGH,Serii fixe,431009 și 434997 prezentate drept curente,JT static și histograme neactualizate,Efective necomparabile,Separare instantanee,Etichetare și ascundere unde filtrul nu se aplică,browser + history,REMEDIAT
+R10,HIGH,Lipsuri,18 luni fără rând,Conversie la zero,Absențe interpretate drept observații,Semnalare NoData,Gri și valori nule inclusiv înaintea primei observații pe produs,compare_stats,REMEDIAT
+R11,HIGH,Hărți,FRP maxim și sumă anuale fictiv zero,Câmpuri indisponibile,Hărți goale,Blocare opțiuni,Control după schemă și mesaj explicit,browser 30 cazuri,REMEDIAT
+R12,HIGH,Legendă,Rampă UAT inversată și maxim absolut pe heatmap,Funcții distincte,Interpretare cantitativă falsă,Legendă comună,Gradient comun și unități corecte,PNG + browser,REMEDIAT
+R13,HIGH,Grilă,Celule 0.2° la pas 0.1°,Pas anual eronat,Suprapuneri artificiale,Corectare latură,Pas unic și centre explicit denumite,browser + audit coordonate,REMEDIAT
+R14,HIGH,Fundal,Dale API KEY REQUIRED,Acces CARTO insuficient,Export fără geografie,Fundal propriu,GeoJSON și biblioteci locale,PNG inițial și final,REMEDIAT
+R15,HIGH,URL,Linkul cerut deschidea grafice,Inițializare rescria URL,Selecție pierdută,Citire validată înainte de scriere,Restaurare controale inclusiv UAT asincron,browser,REMEDIAT
+R16,HIGH,Detalii,JSON în onclick și UAT anual afișat cumulat,Interpolare și lookup global,Click invalid sau valori greșite,Handler legat de rând,Buton cu referință directă și rang filtrat,browser + compare_stats,REMEDIAT
+R17,HIGH,Recent,Total lunar folosit drept interval zilnic,Date zilnice lipsă,Poziții și statistici fictive,Separare arhivă,Context lunar explicit și fereastră UTC,browser 29 februarie,REMEDIAT
+R18,CRITICAL,Localizare,Prag nearest 0.11 grade,Vecin forțat peste limite,Poziții exterioare atribuite,Interior unic și avertisment,STRtree plus marcarea datelor istorice ca arhivă atribuită,test_edges + test_ambiguous + gis,REMEDIAT
+R19,CRITICAL,Actualizare,Erori API tratate ca răspuns gol,Excepții ignorate,Timestamp și date incomplete,Refuz la eroare,Validare toate sursele înainte de scriere,test_fail_closed,REMEDIAT
+R20,HIGH,Chei,Trunchiere la 50000,Set neordonat,Risc de recitire,Registru persistent,SHA256 și preluare fereastră recentă,test_repeat,REMEDIAT
+R21,HIGH,Geometrii,3 autointersecții,Poligoane invalide,PIP nesigur,Reparație locală,make_valid cu limită de variație,gis,REMEDIAT
+R22,HIGH,Comunicare,FRP echivalat cu energie și gravitate,Praguri fără sursă,Concluzii nejustificate,Terminologie verificabilă,Metodologie și tooltipuri revizuite,Inspecție cod și NASA Worldview,REMEDIAT
+R23,MEDIUM,Concurență,Două push și erori de commit mascate,Workflow duplicat,Diagnostic dificil,Serializare,Un commit validat și push normal,Inspecție workflow,REMEDIAT
+R24,MEDIUM,Mobil,Depășire 3 px la 390 px,Canvas fără limită,Derulare laterală,Dimensionare responsive,Calcul după conținut și max-width,browser 390 px,REMEDIAT
+R25,MEDIUM,Proveniență,Lipsesc exporturile brute și versiunile,Arhivă agregată,Unicitatea istorică nu poate fi certificată,Reimport versionat,Limită vizibilă și arhivă păstrată,history,DESCHIS
+R26,MEDIUM,Topologie,7450 perechi UAT suprapuse,Limite generalizate fără ediție,Nu se pot stabili toate apartenențele,Limite oficiale versionate,Punctele ambigue nu se atribuie,gis,DESCHIS
+R27,MEDIUM,Flux NRT,Cheie absentă în Cloud,Nu există acces direct la feed,Completitudinea semantică a CSV nu poate fi certificată,Comparație cu un export al furnizorului,Teste simulate și oprire la răspuns nevalid,test_update,DESCHIS

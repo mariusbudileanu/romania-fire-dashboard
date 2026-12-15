@@ -1,0 +1,20 @@
+<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>România Fire Watch · Schițe de explorare</title>
+<style>
+*{box-sizing:border-box}body{max-width:1080px;margin:auto;padding:3vw;background:#091322;color:#edf4ff;font:16px/1.5 system-ui}h1{font-size:clamp(24px,4vw,44px);margin:0}h2{font-size:20px;margin-top:2rem}small{color:#8ed2ed;letter-spacing:.13em}section{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;border:1px solid #3c526a;border-radius:12px}article,header,footer{padding:16px;border-radius:7px;background:#14253b}header,footer,.full{grid-column:1/-1}header{color:#ffb079;font-weight:600}footer{color:#a7c0d8;font-size:14px}.map{grid-column:span 2}.compare{grid-template-columns:1fr 1fr}svg{display:block;width:100%;height:160px}path{stroke:#5a9fbf;fill:#274860;stroke-width:1.5}b{color:#ffd275}p{color:#aec6dc}hr{border:0;border-bottom:1px solid #3c526a}i{display:block;background:linear-gradient(90deg,#24354e,#438baa,#ffe38b);height:7px;margin:12px 0}@media(max-width:620px){section,.compare{display:block}article{margin:8px 0}}
+</style>
+<small>ROMÂNIA FIRE WATCH / STUDIU DE INTERFAȚĂ</small><h1>Trei moduri de explorare</h1>
+<p>Schițe statice. Conturul reprezintă județele din proiect. Pozițiile elementelor ilustrează navigarea, fără valori simulate.</p>
+<h2>A · Păstrăm filele</h2><section><header>Grafice　 /　 Hartă　 /　 Detecții recente</header><article>Interval ▾</article><article>Produs ▾</article><article>Județ ▾</article><article class="full">Evoluție anuală <hr>Serii pe produs · Tabel accesibil · Export</article><footer>Acoperire și metodologie　 /　 Copiază linkul</footer></section>
+<h2>B · O singură selecție pentru hartă și profil</h2><section><header>Caută o localitate…　　　 Perioadă ▾　　 Număr de detecții ▾</header><article class="map">Hartă de explorare<svg></svg><i></i>Scară comună　 /　 Fără date</article><article><b>Profilul localității</b><p>Județ · SIRUTA</p><hr>Înregistrări<p>FRP mediu · MW</p><hr>Disponibilitatea datelor</article><footer>←　 Interval anual　 →　　 Serie temporală　　 Export PNG / CSV　　 Partajare</footer></section>
+<h2>C · Două perioade sincronizate</h2><section class="compare"><header>Produs comun ▾　 /　 Scară fixă　 /　 Aceeași arie</header><article>Perioada A ▾<svg></svg></article><article>Perioada B ▾<svg></svg></article><footer>Verificarea acoperirii　 /　 Diferențe　 /　 Descarcă analiza</footer></section>
+<script src="../geography.js"></script><script>
+for(const svg of document.querySelectorAll('svg')){
+ svg.setAttribute('viewBox','0 0 500 350');
+ for(const f of JGJ.features)for(const poly of f.geometry.coordinates){
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d',poly.map(ring=>'M'+ring.map(([x,y])=>[(x-20)*50,(48.4-y)*70].join(',')).join('L')+'Z').join(''));
+  svg.append(path);
+ }
+}
+</script></html>

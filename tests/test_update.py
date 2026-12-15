@@ -56,3 +56,18 @@ class TestUpdate(unittest.TestCase):
         index=(STRtree([box(0,0,1,1),box(1,0,2,1)]),['a','b'])
         for x,expected in [(0.5,'a'),(1,None),(2.01,None)]:
             self.assertEqual(api.locate(index,dict(lon=x,lat=0.5)),expected)
+
+    def test_interruption_and_no_secret(self):
+        from datetime import timedelta
+        from unittest.mock import patch
+        with self.assertRaises(ValueError):
+            api.update(self.now+timedelta(days=5),self.csv)
+        with patch.dict(os.environ,{'FIRMS_API_KEY':'example-only'}):
+            with patch('urllib.request.urlopen',side_effect=Exception('example-only')):
+                with self.assertRaises(RuntimeError) as err:
+                    api.fetch('MODIS_NRT')
+                self.assertNotIn('example-only',str(err.exception))
+
+    def test_ambiguous(self):
+        idx=(STRtree([box(0,0,1.1,1),box(1,0,2,1)]),['a','b'])
+        self.assertIsNone(api.locate(idx,dict(lat=.5,lon=1.05)))
