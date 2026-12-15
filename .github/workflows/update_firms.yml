@@ -2,8 +2,7 @@ name: Update FIRMS Data
 
 on:
   schedule:
-    # Rulează zilnic la 06:00 UTC (08:00 ora României vara, 07:00 iarna)
-    - cron: '0 4,10,16,22 * * *'  # de 4 ori/zi: 06:00, 12:00, 18:00, 00:00 ora RO (vara)
+    - cron: '0 4,10,16,22 * * *'  # UTC
   workflow_dispatch:
     # Permite rulare manuală din GitHub UI (butonul "Run workflow")
 
@@ -13,8 +12,13 @@ permissions:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+concurrency:
+  group: firms-update
+  cancel-in-progress: false
+
 jobs:
   update:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -29,12 +33,13 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install requests shapely
+          pip install "shapely>=2.0,<3"
 
       - name: Run update script
         env:
           FIRMS_API_KEY: ${{ secrets.FIRMS_API_KEY }}
         run: python scripts/update_data.py
+      - run: python scripts/validate.py
       - name: Check for changes
         id: changes
         run: |
@@ -47,8 +52,5 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add fires_data.json fires_data.js judete_timeseries.json judete_timeseries.js recent_fires.js uat_stats.json
-          git commit -m "Auto-update FIRMS data $(date +'%Y-%m-%d')" || true
-          git push
-          git add fires_data.json fires_data.js judete_timeseries.json recent_fires.js uat_stats.json
-          git commit -m "Auto-update FIRMS data $(date +'%Y-%m-%d')" || true
-          git push
+          git commit -m "Auto-update FIRMS data $(date +'%Y-%m-%d')"
+          git push origin HEAD:main
