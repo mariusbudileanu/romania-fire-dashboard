@@ -1,9 +1,0 @@
-# Publicare și revenire
-
-GitHub Pages publică din main, rădăcina repository-ului. Verifică git ls-remote origin refs/heads/main refs/heads/backup/pre-scientific-714d58b refs/tags/pre-scientific-714d58b. După integrarea schimbărilor concurente rulează testele și verifică registrul. Blochează publicarea pentru CRITICAL sau HIGH care afectează rezultate ori funcții esențiale. Folosește PR cu merge commit, apoi verifică SHA prin API Pages builds/latest și deployments, compară resursele și rulează testele cu adresa publică.
-
-La regresie, verifică ultimele acțiuni FIRMS. Creează git switch -c rollback/scientific origin/main după git fetch origin. Pentru un merge cu doi părinți folosește git revert -m 1 SHA_MERGE. Pentru un commit simplu folosește git revert SHA. Păstrează toate actualizările ulterioare pe ramură separată înainte de a rezolva conflicte. Verifică explicit compatibilitatea schemei cu scriptul vechi și oprește integrarea la conflict de date. Compară cu git diff pre-scientific-714d58b, testează, publică ramura și integrează PR-ul de revenire. Confirmă noul build și indicatorii. Fără reset, force push sau ștergerea detecțiilor.
-
-## Dovezi pentru această versiune
-
-Versiunea poate fi verificată prin [tagul scientific-v1.0.0](https://github.com/mariusbudileanu/romania-fire-dashboard/releases/tag/scientific-v1.0.0), [deploymenturile Pages](https://github.com/mariusbudileanu/romania-fire-dashboard/deployments/github-pages) și [testul public](https://github.com/mariusbudileanu/romania-fire-dashboard/actions/workflows/verify-pages.yml). Tagul trebuie să indice merge-ul cu arbore identic candidatului verificat. La publicarea tagului, testul compară cu GitHub Pages amprentele a 13 resurse și rulează tests/browser.py cu BASE_URL public. Un build reușit singur nu demonstrează că testul public a trecut. Verificați rezultatul jobului pentru SHA-ul tagului.

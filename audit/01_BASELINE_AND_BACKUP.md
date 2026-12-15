@@ -1,7 +1,0 @@
-# Starea inițială
-
-La 15 decembrie 2026, HEAD local (work), origin/main și refs/heads/main la GitHub indicau 714d58b299defcc27fe1e1d77ad2e561f1acc2a6. Copia era curată. API Pages indica legacy, main /, HTTPS, build 1467023008 built la 07:12:42 UTC și deployment github-pages pentru același SHA. Proxy Cloud a refuzat CONNECT cu 403 pentru mariusbudileanu.github.io. Identitatea octeților serviți la marginea rețelei rămâne neverificată.
-
-Am publicat atomic ramura backup/pre-scientific-714d58b și tagul pre-scientific-714d58b. Am verificat ambele referințe prin git ls-remote înaintea editării. Pentru revenire vezi [procedura](08_DEPLOYMENT_AND_ROLLBACK.md). Inventarul complet și SHA-256 se află în DATA_MANIFEST.md. Singurul workflow rulează la orele 04, 10, 16, 22 UTC și manual. Orice actualizare concurentă impune reintegrarea și repetarea testelor înainte de merge.
-
-Chromium 1440 × 960, server local la commitul de mai sus. URL-ul cu layer=heat&metric=count&tmode=all deschidea graficele. Se vedeau 458.518 detecții, record 2019 cu 48.653, FRP maxim 2.203 MW, mediană 5 MW, noapte 21,0%, martie 102.173. Capturi în images/before-*.png. În Chromium a fost necesară încrederea în CA proxy din sistem într-un profil NSS temporar. Ambele teme pe a–d.basemaps.cartocdn.com au răspuns HTTP 200 la 6/36/22.png. cdnjs a livrat html2canvas 1.4.1 (198689 octeți). După deschiderea hărții s-au încărcat 24 de dale, dar PNG-ul exportat conține textul API KEY REQUIRED. HTTP 200 nu dovedește prezența cartografiei.

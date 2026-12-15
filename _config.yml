@@ -1,0 +1,23 @@
+# Jekyll on GitHub Pages. Publish only the app and its two public asset directories.
+exclude:
+  - "*"
+include:
+  - index.html
+  - flame.svg
+  - atlas.css
+  - stats.css
+  - icons.mjs
+  - analysis.mjs
+  - map.mjs
+  - exports.mjs
+  - stats.mjs
+  - dashboard.js
+  - geography.js
+  - fires_data.js
+  - judete_timeseries.js
+  - recent_fires.js
+  - uat.geojson
+  - uat_stats.json
+  - areas.json
+  - vendor
+  - basemap
