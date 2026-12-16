@@ -291,16 +291,21 @@ function renderLive(){
  livePoints=points.filter(p=>!p.unassigned);
  const n=livePoints.length,age=(Date.now()-Date.parse(recent?.generated))/36e5;
  const extra=valid?recent.points.filter(p=>p.date<startDate).length:0;
- const status=!valid?'Eroare de încărcare sau fișier NRT incomplet':!rangeOk?'Selectează 1–7 zile consecutive':!inside?'Fără date zilnice pentru intervalul integral':age>12?'Instantaneu vechi · verifică actualizarea':age<0?'Oră de generare în viitor':'Instantaneu recent';
+ const feeds=valid&&recent.feed_rows;
+ const empty=feeds?sources.slice(0,4).filter(k=>feeds[k]===0):[];
+ const warning=empty.length?' · Acoperire incertă · fără rânduri la import pentru '+empty.join(', '):'';
+ const status=!valid?'Eroare de încărcare sau fișier NRT incomplet':!rangeOk?'Selectează 1–7 zile consecutive':!inside?'Fără date zilnice pentru intervalul integral':age>12?'Date vechi de '+Math.floor(age)+' ore':age<0?'Oră de generare în viitor':'Instantaneu recent';
  const months=d.heatmap.map(r=>({date:r.YEAR+'-'+String(r.MONTH).padStart(2,'0'),n:r.count})).filter(m=>m.date>=a.slice(0,7)&&m.date<=b.slice(0,7));
  $('profile').innerHTML=`<section class="summary"><div class="overline">${icon('radar')} Flux NASA FIRMS</div><h1>Detecții recente</h1>
- <p id="live-status" class="warn">${status}</p>
+ <p id="live-status" class="warn">${status}${warning}</p>
+ <a href="https://github.com/mariusbudileanu/romania-fire-dashboard/actions/workflows/update_firms.yml" target="_blank" rel="noopener">Verifică actualizările FIRMS ↗</a>
+ ${feeds?'<p class="sub">Rânduri primite în fereastra completă, înainte de atribuirea geografică<br>'+sources.slice(0,4).map(k=>k+' · '+fmt(feeds[k])).join(' / ')+'</p>':''}
  <p>${valid?stamp(end)+' · '+recent.generated.slice(11,19)+' UTC<br>'+stamp(startDate)+' – '+stamp(end)+' (zi parțială)':'Date indisponibile'}</p>
  <div class="pair"><label>De la<input type="date" id="live-date-from" value="${a}"></label><label>Până la<input type="date" id="live-date-to" value="${b}"></label></div>
  <label>Senzor${select('sensor',{ALL:'Toate produsele',...Object.fromEntries(sources.slice(0,4).map(s=>[s,s]))},sensor,'Senzor')}</label>
  <div class="pair">${node('recent','','Ultimele 5 zile')+node('dates','filter','Aplică','btn primary')}</div>
  <div class="kpis"><div><span>Observații atribuite</span><b id="lk-count">${ok?n:'—'}</b></div><div><span>FRP mediu · MW</span><b id="lk-frp-mean">${n?fmt(livePoints.reduce((x,p)=>x+p.frp,0)/n):'—'}</b></div></div>
- <p class="sub">${ok?points.length-n+' neatribuite excluse. '+extra+' puncte anterioare ferestrei omise. Zero indică absența punctelor eligibile din fișier. ':''}Încredere în detaliile punctului, când există. ${recent?.unassigned_in_bbox!=null?recent.unassigned_in_bbox+" puncte neatribuite la ultimul import.":""} Atribuire aproximativă. Fără rol de avertizare.</p></section>
+ <p class="sub">${ok?points.length-n+' neatribuite excluse. '+extra+' puncte anterioare ferestrei omise. Zero indică absența punctelor eligibile din fișier. Punctele păstrate din importuri anterioare pot rămâne vizibile. ':''}Încredere în detaliile punctului, când există. ${recent?.unassigned_in_bbox!=null?recent.unassigned_in_bbox+" puncte neatribuite la ultimul import.":""} Atribuire aproximativă. Fără rol de avertizare.</p></section>
  <section id="live-list">${ok?livePoints.map((p,i)=>`<button class="live-row" data-a="point:${i}"><span>${esc(p.uat)} · ${esc(p.jud)}<small>${stamp(p.date)} · ${esc(p.src)}</small></span><b>${fmt(p.frp)} MW</b></button>`).join(''):rangeOk&&valid&&!months.length?"Fără context lunar disponibil":rangeOk&&valid?'Context lunar național · toate produsele'+months.map(m=>`<p>${m.date} · ${fmt(m.n)}</p>`).join(''):''}</section>`;
  $('legend').innerHTML='<b>FRP · MW</b><div class="ramp">'+['#138574','#2583c9','#edae23','#f0652f','#bf1728'].map(c=>`<i style="background:${c}"></i>`).join('')+'</div><div class="ticks"><span>≤ 2</span><span>≤ 5</span><span>≤ 15</span><span>≤ 50</span><span>&gt; 50</span></div>';
 }

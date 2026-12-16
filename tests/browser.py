@@ -467,6 +467,10 @@ def simulated_failures():
         visit('?tab=live')
         p.unroute(fixture)
 
+    replace({**recent, 'feed_rows':dict(SNPP=0,NOAA20=7,NOAA21=12,MODIS=1)})
+    assert 'Acoperire incertă' in p.inner_text('#live-status')
+    assert 'SNPP' in p.inner_text('#live-status')
+    assert p.is_visible('#profile a[href$="update_firms.yml"]')
     replace({**recent, 'count': 0, 'points': []})
     check(total('#lk-count'), 0)
     check(total('#lk-frp-mean'), None)
