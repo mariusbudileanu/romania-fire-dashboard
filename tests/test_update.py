@@ -71,3 +71,46 @@ class TestUpdate(unittest.TestCase):
     def test_ambiguous(self):
         idx=(STRtree([box(0,0,1.1,1),box(1,0,2,1)]),['a','b'])
         self.assertIsNone(api.locate(idx,dict(lat=.5,lon=1.05)))
+
+    def test_partial_and_late(self):
+        def partial(product):
+            body=self.csv(product)
+            return body.splitlines()[0]+'\n' if product=='VIIRS_SNPP_NRT' else body
+        total=lambda:json.loads(Path('fires_data.json').read_text())['kpis']['total']
+        n=total()
+        api.update(self.now,partial)
+        self.assertEqual(total(),n+3)
+        latest=json.loads(Path('recent_fires.js').read_text().split('=',1)[1].rstrip(';'))
+        self.assertEqual(latest['feed_rows'],dict(SNPP=0,NOAA20=1,NOAA21=1,MODIS=1))
+        api.update(self.now,self.csv)
+        self.assertEqual(total(),n+4)
+        api.update(self.now,partial)
+        self.assertEqual(total(),n+4)
+
+    def test_no_publication(self):
+        before=[Path(f).read_bytes() for f in api.FILES]
+        for mode in ('empty','broken','offline'):
+            calls=[]
+            def download(product):
+                calls.append(product)
+                if mode=='empty':
+                    return self.csv(product).splitlines()[0]
+                if product=='VIIRS_SNPP_NRT':
+                    if mode=='offline':
+                        raise RuntimeError('unavailable')
+                    return ''
+                return self.csv(product)
+            with self.assertRaises(ValueError):
+                api.update(self.now,download)
+            self.assertEqual(calls,list(api.SOURCES))
+            self.assertEqual(before,[Path(f).read_bytes() for f in api.FILES])
+
+    def test_window(self):
+        from datetime import timedelta
+        def batch(age):
+            data=self.csv('MODIS_NRT').replace(str(self.now.date()),str(self.now.date()-timedelta(days=age)))
+            return api.parse_csv(data,'MODIS',self.now,allow_empty=True)
+        self.assertEqual(len(batch(4)),1)
+        self.assertEqual(batch(5),[])
+        with self.assertRaises(ValueError):
+            batch(6)
