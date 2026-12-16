@@ -114,3 +114,14 @@ class TestUpdate(unittest.TestCase):
         self.assertEqual(batch(5),[])
         with self.assertRaises(ValueError):
             batch(6)
+
+    def test_legacy_overlap(self):
+        old=dict(lat=45.9544,lon=22.867,date='2026-12-15',time='0132',
+                 src='NOAA21',sat='N21',frp=1.8,dn='N')
+        fresh=dict(old,lon=22.86703,frp=1.84)
+        index={api.key(old):old}
+        self.assertTrue(api.legacy_match(fresh,index))
+        for change in (dict(time='0133'),dict(frp=2.1),dict(sat='N20'),dict(dn='D')):
+            self.assertFalse(api.legacy_match(dict(fresh,**change),index))
+        old['siruta']='91330'
+        self.assertFalse(api.legacy_match(fresh,index))
