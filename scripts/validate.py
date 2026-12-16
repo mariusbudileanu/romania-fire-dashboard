@@ -70,6 +70,10 @@ def validate(root=Path('.')):
         date.fromisoformat(r['ACQ_DATE'])
         assert 43.61<=r['LATITUDE']<=48.27 and 20.25<=r['LONGITUDE']<=29.72
     recent=json.loads(Path('recent_fires.js').read_text().split('=',1)[1].rstrip(';'))
+    if 'feed_rows' in recent:
+        feeds = recent['feed_rows']
+        assert set(feeds)=={'SNPP','NOAA20','NOAA21','MODIS'}
+        assert all(type(n) is int and n>=0 for n in feeds.values()) and any(feeds.values())
     assert recent['count']==len(unique(recent['points'],'date','time','lat','lon','src','sat'))
     for p in recent['points']:
         datetime.strptime(p['date']+p['time'],'%Y-%m-%d%H%M')

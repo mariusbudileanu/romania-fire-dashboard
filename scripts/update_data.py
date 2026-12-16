@@ -36,7 +36,7 @@ def fetch(src):
         raise RuntimeError(f'FIRMS unavailable for {src}') from None
 
 
-def parse_csv(content, src, now):
+def parse_csv(content, src, now, *, allow_empty=False):
     reader = csv.DictReader(io.StringIO(content), strict=True)
     required = {'latitude','longitude','acq_date','acq_time','satellite','frp','daynight',
                 'version','confidence','brightness' if src == 'MODIS' else 'bright_ti4'}
@@ -56,12 +56,16 @@ def parse_csv(content, src, now):
                 and re.fullmatch('[a-zA-Z0-9_-]+',row['satellite']) and row['version']
                 and row['confidence'] and stamp.strftime('%Y-%m-%d %H%M') == day+' '+time
                 and row['acq_time'].isdigit() and stamp <= now
-                and (now.date()-stamp.date()).days < DAYS):
+                and (now.date()-stamp.date()).days <= DAYS):
             raise ValueError('Invalid observation for '+src)
+        # FIRMS may include the preceding UTC date at the range boundary.
+        # Validate its rows but keep only the five requested calendar dates.
+        if (now.date()-stamp.date()).days == DAYS:
+            continue
         result.append(dict(lat=lat,lon=lon,date=day,time=time,src=src,sat=row['satellite'],
                            dn=row['daynight'],frp=frp,brightness=bt,version=row['version'],
                            confidence=row['confidence']))
-    if not result:
+    if not result and not allow_empty:
         raise ValueError('Empty feed requires verification for '+src)
     return result
 
@@ -161,7 +165,25 @@ def update(now, download=fetch):
     last = datetime.fromisoformat(recent['generated'].replace('Z','+00:00'))
     if last > now or (now.date()-last.date()).days >= DAYS:
         raise ValueError('Gap exceeds overlap. Backfill required.')
-    raw = [p for src,name in SOURCES.items() for p in parse_csv(download(src),name,now)]
+    raw, feeds, failures = [], {}, []
+    for product, name in SOURCES.items():
+        try:
+            batch = parse_csv(download(product), name, now, allow_empty=True)
+        except (RuntimeError, ValueError, csv.Error, OverflowError) as exc:
+            # Never log response bodies, request URLs or conversion exceptions.
+            failures.append(name)
+            print(f'{name}: failed ({type(exc).__name__})')
+            continue
+        feeds[name] = len(batch)
+        raw.extend(batch)
+        print(f'{name}: {len(batch)} rows in UTC window')
+    if failures:
+        raise ValueError('Invalid or unavailable FIRMS products: '+', '.join(failures))
+    if not raw:
+        raise ValueError('All FIRMS products empty. Check coverage before publishing.')
+    if not all(feeds.values()):
+        print('::warning::No rows for '+', '.join(k for k,v in feeds.items() if not v)
+              +'. Coverage unconfirmed. Retrying the rolling window on each run.')
     idx = spatial_index()
     old = {key(p):p for p in recent['points']}
     seen = set(d['seen_keys']) | set(old)
@@ -189,7 +211,7 @@ def update(now, download=fetch):
     points = sorted((p for p in old.values() if p['date']>=cutoff),
                     key=lambda p:(p['date'],p['time']),reverse=True)
     recent = dict(points=points,count=len(points),generated=now.strftime('%Y-%m-%dT%H:%M:%SZ'),
-                  days_covered=DAYS,unassigned_in_bbox=skipped)
+                  days_covered=DAYS,unassigned_in_bbox=skipped,feed_rows=feeds)
     root = Path.cwd()
     with tempfile.TemporaryDirectory(dir=root) as temp:
         try:
