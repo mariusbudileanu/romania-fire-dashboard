@@ -85,6 +85,7 @@ def query(key):
 
 def ready():
     p.wait_for_function("document.body.dataset.ready==='true'")
+    p.wait_for_function("document.querySelector('#header .brand img')?.naturalWidth>0")
     if p.locator('#map:visible').count():
         p.wait_for_function("document.querySelector('#map .relief')?.naturalWidth>0")
 
