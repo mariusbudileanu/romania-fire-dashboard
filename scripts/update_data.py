@@ -89,6 +89,15 @@ def key(p):
     return hashlib.sha256(json.dumps(terms).encode()).hexdigest()
 
 
+def legacy_match(p, old):
+    # The previous exporter stored coordinates at 4 decimals and FRP at 1.
+    # Restrict this fallback to legacy rows, not modern neighbouring pixels.
+    rounded = dict(p, lat=round(p['lat'],4), lon=round(p['lon'],4))
+    prior = old.get(key(rounded))
+    return (prior is not None and 'siruta' not in prior
+            and prior['dn']==p['dn'] and prior['frp']==round(p['frp'],1))
+
+
 def index_by(rows, *keys):
     table = {tuple(r[k] for k in keys):r for r in rows}
     if len(table) != len(rows):
@@ -191,7 +200,7 @@ def update(now, download=fetch):
     skipped = 0
     for p in raw:
         k = key(p)
-        if k in seen:
+        if k in seen or legacy_match(p, old):
             continue
         props = locate(idx,p)
         if props is None:
