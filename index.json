@@ -1,0 +1,591 @@
+{
+  "MODIS": {
+    "months": {
+      "2026-01": {
+        "NRT": {
+          "file": "NRT/MODIS/2026-01.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/MODIS/2026-01.csv",
+          "rows": 14,
+          "sha256": "08e43ba8ce5ea8e208421ab282981428c0a1b2ea16dbf77592ddf6a203eb8773"
+        },
+        "active": "SP"
+      },
+      "2026-02": {
+        "NRT": {
+          "file": "NRT/MODIS/2026-02.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/MODIS/2026-02.csv",
+          "rows": 11,
+          "sha256": "f3823fe555e5a5958928998bd62596563a5d20641447fb6d211ebdd2c2440f41"
+        },
+        "active": "SP"
+      },
+      "2026-03": {
+        "NRT": {
+          "file": "NRT/MODIS/2026-03.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/MODIS/2026-03.csv",
+          "rows": 818,
+          "sha256": "0d3c34d687f49a036e089d7176e3b813888bb1fb2c7bb11230adf6a8b81a1be8"
+        },
+        "active": "SP"
+      },
+      "2026-04": {
+        "NRT": {
+          "file": "NRT/MODIS/2026-04.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/MODIS/2026-04.csv",
+          "rows": 162,
+          "sha256": "4800e8bd80d349e679825710911f4a5ed7910f5a5783469beb9ce404cfe6dd64"
+        },
+        "active": "SP"
+      },
+      "2026-05": {
+        "NRT": {
+          "file": "NRT/MODIS/2026-05.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/MODIS/2026-05.csv",
+          "rows": 57,
+          "sha256": "1f803c299bd283daadabe228f7c8c4603c7287c55a554482e99513c5fa7fcfe4"
+        },
+        "active": "SP"
+      },
+      "2026-06": {
+        "NRT": {
+          "file": "NRT/MODIS/2026-06.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/MODIS/2026-06.csv",
+          "rows": 65,
+          "sha256": "d21be9a6255ab163b62715519d3aefa38c3e6bd645a1703b64919f55fa3f1508"
+        },
+        "active": "SP"
+      },
+      "2026-07": {
+        "NRT": {
+          "file": "NRT/MODIS/2026-07.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/MODIS/2026-07.csv",
+          "rows": 298,
+          "sha256": "602f20da83325c6704dfc29b3cc80fe69797d667d8bea64b0f1fd9adb73e7e96"
+        },
+        "active": "SP"
+      },
+      "2026-08": {
+        "NRT": {
+          "file": "NRT/MODIS/2026-08.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/MODIS/2026-08.csv",
+          "rows": 1306,
+          "sha256": "fd1faf3baf5e383169de08a3e1ce19d3647687dcda9cfdc0c02bd394318862f4"
+        },
+        "active": "SP"
+      },
+      "2026-09": {
+        "NRT": {
+          "file": "NRT/MODIS/2026-09.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/MODIS/2026-09.csv",
+          "rows": 710,
+          "sha256": "2553cd4ccab3dab8d4467d573cdb1cf023e9688a72f2a6f5526a6b96067fe98c"
+        },
+        "active": "SP"
+      },
+      "2026-10": {
+        "NRT": {
+          "file": "NRT/MODIS/2026-10.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/MODIS/2026-10.csv",
+          "rows": 596,
+          "sha256": "d5684abf7855309271c92fe3905dd0b83ec11c9fcbab6f99542facf5e59411df"
+        },
+        "active": "SP"
+      },
+      "2026-11": {
+        "NRT": {
+          "file": "NRT/MODIS/2026-11.csv",
+          "rows": 10,
+          "sha256": "3e657901b4aa5b43a8c01089b2d3877e85bf55e6d30159c3c8fbffaf903308d3"
+        },
+        "active": "NRT"
+      },
+      "2026-12": {
+        "NRT": {
+          "file": "NRT/MODIS/2026-12.csv",
+          "rows": 4,
+          "sha256": "ab7a5cea00f6517ec38eb17b2cebfc238747fe96cb278426dda1271d0b4c1ef9"
+        },
+        "active": "NRT"
+      }
+    },
+    "through": "2026-12-22"
+  },
+  "VIIRS_NOAA20": {
+    "months": {
+      "2026-01": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA20/2026-01.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA20/2026-01.csv",
+          "rows": 211,
+          "sha256": "f478b001ae1b5d3cfee21bdf8414a9c016f119c52e724c316c4699de522e1a10"
+        },
+        "active": "SP"
+      },
+      "2026-02": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA20/2026-02.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA20/2026-02.csv",
+          "rows": 58,
+          "sha256": "b851c3f3492853fbb221f4b31de46cdda568a3562ddbc85f086156110c987f61"
+        },
+        "active": "SP"
+      },
+      "2026-03": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA20/2026-03.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA20/2026-03.csv",
+          "rows": 2603,
+          "sha256": "a76bab57b6dedb06702c98e40fe2b0ff9ec0fb1b545995a811a6858c389d3a71"
+        },
+        "active": "SP"
+      },
+      "2026-04": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA20/2026-04.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA20/2026-04.csv",
+          "rows": 767,
+          "sha256": "d12aa6c5abeb4a113367fdee99250cb7bf4ed8ac341624cb2abf34bcddb643c0"
+        },
+        "active": "SP"
+      },
+      "2026-05": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA20/2026-05.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA20/2026-05.csv",
+          "rows": 494,
+          "sha256": "915776c36815bbcb4afd6981862b50007205b73065112dcd7833bcc766baed22"
+        },
+        "active": "SP"
+      },
+      "2026-06": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA20/2026-06.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA20/2026-06.csv",
+          "rows": 463,
+          "sha256": "9da33ba00534ca032535604a9a95549aa0d2beb2fd9937c7705d9246db8e93ed"
+        },
+        "active": "SP"
+      },
+      "2026-07": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA20/2026-07.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA20/2026-07.csv",
+          "rows": 1716,
+          "sha256": "d8fbea2b2a01597a832187388fd47888cb94310783274cd88ccaa5db3fa4d226"
+        },
+        "active": "SP"
+      },
+      "2026-08": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA20/2026-08.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA20/2026-08.csv",
+          "rows": 5035,
+          "sha256": "0a6a7c308368febecd3ff42b840991ee18e2b2ce85a1e6e7f6e888b1ccde1c8e"
+        },
+        "active": "SP"
+      },
+      "2026-09": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA20/2026-09.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA20/2026-09.csv",
+          "rows": 3186,
+          "sha256": "25c32ad3aa15f38b4bf21e8416257e7e50911683aa9c2ee6d339a4c6552be3d3"
+        },
+        "active": "SP"
+      },
+      "2026-10": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA20/2026-10.csv",
+          "rows": 2653,
+          "sha256": "e383d9d39748df0e7ac6d2576ceadfefb97da6eea8c09be3615249b065451bd6"
+        },
+        "active": "NRT"
+      },
+      "2026-11": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA20/2026-11.csv",
+          "rows": 119,
+          "sha256": "25b9d3dc9f371daef2fc80cfb568ff5af07a41782f9e9021a4c7251ad3b42c79"
+        },
+        "active": "NRT"
+      },
+      "2026-12": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA20/2026-12.csv",
+          "rows": 48,
+          "sha256": "d599f6beff1362922fa7d9dec204f8489ba7ccfce508de48154165b4647dfc84"
+        },
+        "active": "NRT"
+      }
+    },
+    "through": "2026-12-22"
+  },
+  "VIIRS_NOAA21": {
+    "months": {
+      "2026-01": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA21/2026-01.csv",
+          "rows": 88,
+          "sha256": "6e1f93251283cc685032435e787029f35c91a7f69e1d2eb7951d066d47f646c2"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA21/2026-01.csv",
+          "rows": 88,
+          "sha256": "b40efdb8091c69568172d19e8d409d1d185ecbbaaabf808e9d9a1e3f2a058fc9"
+        },
+        "active": "SP"
+      },
+      "2026-02": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA21/2026-02.csv",
+          "rows": 72,
+          "sha256": "63fc8a76f4db1989e69d292699e3f65aad82d3ed594774673e6f05d8f3a712c5"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA21/2026-02.csv",
+          "rows": 72,
+          "sha256": "05edc145988406b558f5a9651be11f5b08831ff647aee4a8a603269ad643f6a8"
+        },
+        "active": "SP"
+      },
+      "2026-03": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA21/2026-03.csv",
+          "rows": 2428,
+          "sha256": "e34748f7d045903120cc0ae3eae740617b040c4a3f7874b6c8d2d1fe0b8b0e0f"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA21/2026-03.csv",
+          "rows": 2428,
+          "sha256": "ae8ff12b345a00602d7d64b3a1224ae26c17aeee085a95791de9ddf6ed90481c"
+        },
+        "active": "SP"
+      },
+      "2026-04": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA21/2026-04.csv",
+          "rows": 817,
+          "sha256": "8331b3154c768c82e08a83622363de517ee95ba6bb18d70e317af3bb7cf08699"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA21/2026-04.csv",
+          "rows": 817,
+          "sha256": "5a597cad28525cd4fac194ddf478230641ebcdd6217905b70bf1cd457ce67638"
+        },
+        "active": "SP"
+      },
+      "2026-05": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA21/2026-05.csv",
+          "rows": 452,
+          "sha256": "6410035a41b89c5fb2c77ca9ee9b1d7e44bfabed6b16924c11047493dc5c2664"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA21/2026-05.csv",
+          "rows": 452,
+          "sha256": "5bd4507fab60446265d5b76e77c2f197564fa1c2e7ba363ec9003a5961a4d86f"
+        },
+        "active": "SP"
+      },
+      "2026-06": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA21/2026-06.csv",
+          "rows": 415,
+          "sha256": "13990c4c68ac43ad8e792f3a0b969626bfcc63ea4328e5695e234fe6654d9be9"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA21/2026-06.csv",
+          "rows": 415,
+          "sha256": "64f8b84ad356d5943d6c9bd3e3b6ef7c89b6b2f9a6ecae04e29745e60b7954ea"
+        },
+        "active": "SP"
+      },
+      "2026-07": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA21/2026-07.csv",
+          "rows": 1624,
+          "sha256": "b95020d21c95b69b06db716d367e630287f550fae03f69a3ba8ca80f0092d95e"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA21/2026-07.csv",
+          "rows": 1624,
+          "sha256": "a5312527572fb5a18b193195df7970aef651bc51a93a0e892b365e72457a509e"
+        },
+        "active": "SP"
+      },
+      "2026-08": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA21/2026-08.csv",
+          "rows": 4865,
+          "sha256": "e22fd74017e10a0a60e6a0a6cf9f82d331f91297f6be592d2e005ba7d7d6a08d"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA21/2026-08.csv",
+          "rows": 4883,
+          "sha256": "76ce932e7508930355b1d0fa2b377d1a661ff42a066e1c925ed7e7ca4f8103a7"
+        },
+        "active": "SP"
+      },
+      "2026-09": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA21/2026-09.csv",
+          "rows": 2905,
+          "sha256": "cc6964017789fa3e7a05c36d9cb976c20ba5d5641c253b57be128bb243a25779"
+        },
+        "SP": {
+          "file": "SP/VIIRS_NOAA21/2026-09.csv",
+          "rows": 2935,
+          "sha256": "8d81936c9bdeb063458f81bc508dfb6bc5a13a662ddb9609d3788416e4b71142"
+        },
+        "active": "SP"
+      },
+      "2026-10": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA21/2026-10.csv",
+          "rows": 2489,
+          "sha256": "331c56549fe19d32163e6722083cbeef8c79a9311cf1eeb72605dbb00b4958ea"
+        },
+        "active": "NRT"
+      },
+      "2026-11": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA21/2026-11.csv",
+          "rows": 121,
+          "sha256": "5253921bbf2e1d2b7312159a013b4ef2ee04c784c9eb86a026c2015d1701c1c6"
+        },
+        "active": "NRT"
+      },
+      "2026-12": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA21/2026-12.csv",
+          "rows": 62,
+          "sha256": "0d33f275f6e93a12464e62ec32270c026e895aae032cc1030a5b35a969fb0a8a"
+        },
+        "active": "NRT"
+      }
+    },
+    "through": "2026-12-22"
+  },
+  "VIIRS_SNPP": {
+    "months": {
+      "2026-01": {
+        "NRT": {
+          "file": "NRT/VIIRS_SNPP/2026-01.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_SNPP/2026-01.csv",
+          "rows": 120,
+          "sha256": "addd1e111ee696162ae59a61c5e664cfb9ff622c74b9c285052b79615597a0e1"
+        },
+        "active": "SP"
+      },
+      "2026-02": {
+        "NRT": {
+          "file": "NRT/VIIRS_SNPP/2026-02.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_SNPP/2026-02.csv",
+          "rows": 61,
+          "sha256": "e41ef2473b83889bb1e28258eb19459016a6a0a553bd0d6a4de42846775216ec"
+        },
+        "active": "SP"
+      },
+      "2026-03": {
+        "NRT": {
+          "file": "NRT/VIIRS_SNPP/2026-03.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_SNPP/2026-03.csv",
+          "rows": 1924,
+          "sha256": "25ca07fe4c16547a78e0b8c7f3f008c3bf00f4bea672d0e4ea8832be7bb269db"
+        },
+        "active": "SP"
+      },
+      "2026-04": {
+        "NRT": {
+          "file": "NRT/VIIRS_SNPP/2026-04.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_SNPP/2026-04.csv",
+          "rows": 708,
+          "sha256": "7cb94056a9c90c0143549f6c5a5743a6c54c34a5db9fc5aca202a6201c2cc422"
+        },
+        "active": "SP"
+      },
+      "2026-05": {
+        "NRT": {
+          "file": "NRT/VIIRS_SNPP/2026-05.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_SNPP/2026-05.csv",
+          "rows": 415,
+          "sha256": "bf9ccb5d99edfd43966e79172301fbbb322d433104303b75eb8e5e7802acb957"
+        },
+        "active": "SP"
+      },
+      "2026-06": {
+        "NRT": {
+          "file": "NRT/VIIRS_SNPP/2026-06.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_SNPP/2026-06.csv",
+          "rows": 417,
+          "sha256": "a434c62c969fbb406dc755ba1041c6a57ab5b53be5f415d38c3c7e7b96936923"
+        },
+        "active": "SP"
+      },
+      "2026-07": {
+        "NRT": {
+          "file": "NRT/VIIRS_SNPP/2026-07.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_SNPP/2026-07.csv",
+          "rows": 1419,
+          "sha256": "d67395f0cc802f2b3beb678f351562a0f8f6da8b040c469c0d719f6a5345ce7c"
+        },
+        "active": "SP"
+      },
+      "2026-08": {
+        "NRT": {
+          "file": "NRT/VIIRS_SNPP/2026-08.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_SNPP/2026-08.csv",
+          "rows": 4380,
+          "sha256": "41554118decd1e64c57110f6dd1b212aea3782b2bb071ae1a819e28dc87bf68b"
+        },
+        "active": "SP"
+      },
+      "2026-09": {
+        "NRT": {
+          "file": "NRT/VIIRS_SNPP/2026-09.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "SP": {
+          "file": "SP/VIIRS_SNPP/2026-09.csv",
+          "rows": 2992,
+          "sha256": "74541293cd94fc1d39b1d24a66d28d382992b10ee33a478682cc65619d67e671"
+        },
+        "active": "SP"
+      },
+      "2026-10": {
+        "NRT": {
+          "file": "NRT/VIIRS_SNPP/2026-10.csv",
+          "rows": 2561,
+          "sha256": "ee9341d2b83a15f4a170617f72b7068845c7104ede568275716a3248852782a7"
+        },
+        "active": "NRT"
+      },
+      "2026-11": {
+        "NRT": {
+          "file": "NRT/VIIRS_SNPP/2026-11.csv",
+          "rows": 2,
+          "sha256": "bdf073fb1f3a047bbb195cd6079ef44b84d52dff95d0b02c2c1c07ebb2766446"
+        },
+        "active": "NRT"
+      },
+      "2026-12": {
+        "NRT": {
+          "file": "NRT/VIIRS_SNPP/2026-12.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "active": "NRT"
+      }
+    },
+    "through": "2026-12-22"
+  }
+}

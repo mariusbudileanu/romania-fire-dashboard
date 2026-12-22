@@ -1,0 +1,5 @@
+latitude,longitude,brightness,bright_ti4,scan,track,acq_date,acq_time,satellite,instrument,confidence,version,bright_t31,bright_ti5,frp,daynight,type
+45.72208,29.75169,322.37,,1,1,2026-12-03,1316,Aqua,MODIS,82,6.1NRT,274.1,,25.55,D,
+45.19841,29.01922,302.39,,1.53,1.22,2026-12-09,1346,Aqua,MODIS,49,6.1NRT,273.59,,17.89,D,
+45.20023,29.03819,346.72,,1.54,1.22,2026-12-09,1346,Aqua,MODIS,100,6.1NRT,275.74,,114.1,D,
+43.93736,26.75942,305.25,,2,1.38,2026-12-13,1301,Aqua,MODIS,57,6.1NRT,274.65,,31.28,D,
