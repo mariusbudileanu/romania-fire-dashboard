@@ -31,6 +31,8 @@ include:
   - "map.mj[s]"
   - "recent_fires.j[s]"
   - "relief.web[p]"
+  - "sentinel.htm[l]"
+  - "sentinel.mj[s]"
   - "stats.cs[s]"
   - "stats.mj[s]"
   - "uat.geojso[n]"

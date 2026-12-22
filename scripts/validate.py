@@ -74,6 +74,14 @@ def validate(root=Path('.')):
         feeds = recent['feed_rows']
         assert set(feeds)=={'SNPP','NOAA20','NOAA21','MODIS'}
         assert all(type(n) is int and n>=0 for n in feeds.values()) and any(feeds.values())
+    if 'health' in recent:
+        assert recent['health'].keys()==feeds.keys()
+        for name, info in recent['health'].items():
+            assert info['state'] in ('ok','empty','invalid','offline','retired')
+            assert (info['state']=='ok') == bool(feeds[name])
+            assert 5<=info['window']<=10 and type(info['gap']) is bool
+            assert info['last_valid'] <= recent['generated']
+        assert sum(recent['exclusions'].values())==recent['unassigned_in_bbox']
     assert recent['count']==len(unique(recent['points'],'date','time','lat','lon','src','sat'))
     for p in recent['points']:
         datetime.strptime(p['date']+p['time'],'%Y-%m-%d%H%M')

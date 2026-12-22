@@ -65,3 +65,13 @@ După o modificare justificată a limitelor, verificați corespondența codurilo
 Bibliotecile Leaflet 1.9.4, Leaflet.heat 0.2.0 și Chart.js 4.4.0, fontul Inter și pictogramele Lucide sunt însoțite de [licențele componentelor](vendor/). Atribuirile datelor și limitele de utilizare se găsesc în [metodologie](METHODOLOGY.md).
 
 Pentru GitHub Pages, lista de publicare din `_config.yml` include fișierele aplicației și directoarele dedicate `basemap/` și `vendor/`. Păstrați în aceste directoare exclusiv resurse publice și licențele lor. Sincronizați lista cu `RUNTIME` din `tests/pages.py` și verificați cu istoricul complet, inclusiv eticheta `scientific-v1.0.0`.
+
+## Verificări și procesare offline
+
+Aplicația rămâne statică. Instrumentele de mai jos rulează separat, din rădăcina proiectului, cu Python 3.11+, Shapely 2.1+ și pyproj. Folosiți directoare de ieșire private în afara site-ului.
+
+- `python scripts/topology.py` calculează în EPSG:3035 suprafața unică suprapusă în fiecare strat și diferențele de acoperire. Pentru GeoPackage instalați și pyogrio. Exemplu de comandă `python scripts/topology.py --gpkg limite.gpkg --uat uat --county judete --uat-id siruta --county-id code`. Verificați proiecția declarată în sursă.
+- `python scripts/archive.py ../rezultat produs1.csv produs2.csv` procesează exporturi cu antet FIRMS în majuscule, inclusiv ACQ_DATE, ACQ_TIME, LATITUDE, LONGITUDE, SATELLITE și FRP. Lista datelor acceptă formatul AAAA/LL/ZZ sau AAAA-LL-ZZ. Păstrați originalele. Consultați manifestul și abaterile pe produs înainte de utilizare. Grila de 5 km reține colțurile SV în metri, numărul anilor cu observații și percentilele pe platformă. Se folosește prima variantă a unei chei pentru analiza exploratorie.
+- `python scripts/recent_history.py ../istoric.csv.gz` extrage versiunile de observații dintr-o clonă completă. Nu însumați aceste rânduri cu observațiile istorice.
+- `FIRMS_RETIRED` acceptă la execuție identificatorii produselor retrase, separați prin spații, după confirmarea oficială. Implicit se interoghează toate. MODIS include Terra și Aqua. O platformă inactivă nu justifică oprirea întregului produs.
+- Din „Despre date și metodologie” deschideți modulul experimental Sentinel-3. Cu serverul local pornit, `python tests/sentinel.py` verifică importul și exportul pe date sintetice.
