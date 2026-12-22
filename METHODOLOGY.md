@@ -52,7 +52,7 @@ Diferența absolută este `A − B`. Pentru `B > 0`, variația relativă este `1
 
 Cele 42 de unități de nivel județean includ municipiul București. Geometriile celor 3.186 de UAT sunt legate prin SIRUTA. Căutarea folosește numele și codurile acestor unități. Sursa indicată pentru limitele administrative este [geo-spatial.org](https://geo-spatial.org/). Contururile sunt generalizate și pot diferi de limitele oficiale actuale. Pentru reutilizare, verificați versiunea și licența la sursă.
 
-**Densitate aproximativă** înseamnă `100 × detecții / arie în km²` pentru perioada selectată. `scripts/areas.py` proiectează poligoanele din coordonate longitudine, latitudine în ETRS89 / LAEA Europe (EPSG:3035) și stochează ariile și amprentele fișierelor în `areas.json`. La nivel național se însumează ariile județene. Pentru selecții se însumează ariile unităților alese. Suprapunerile rămân incluse, iar suprafețele nu sunt oficiale. Densitatea lipsește dacă o unitate selectată nu are rând în interval. Indicatorul nu corectează durata, numărul de sateliți sau frecvența trecerilor.
+**Densitate aproximativă** înseamnă `100 × detecții / arie în km²` pentru perioada selectată. Suprafețele se calculează în proiecția echivalentă europeană ETRS89 / LAEA (EPSG:3035). Pentru selecții se însumează ariile unităților alese. Aceste suprafețe nu au statut oficial. Densitatea lipsește dacă o unitate selectată nu are rând în interval. Indicatorul nu corectează durata, numărul de sateliți sau frecvența trecerilor.
 
 - **Coroplete și grilă.** Clasele au praguri superioare incluse. Intervalele egale împart amplitudinea în părți egale. Cuantilele folosesc pozițiile `ceil(i × n / k)` în seria ordonată de n valori pentru k clase. Fisher–Jenks minimizează suma pătratelor abaterilor față de mediile claselor, ponderând valorile distincte cu frecvența lor. Pragurile manuale se aplică în domeniul observat. Pragurile repetate se unesc, iar valorile egale rămân împreună.
 - **Comparații pe hartă.** Hărțile alăturate folosesc un domeniu comun. În modul diferență, numai unitățile cu valori în ambele perioade pot primi o valoare A − B. Scara divergentă are zero în centru și praguri la o treime și două treimi din maximul absolut, în ambele direcții. Diferențele pe hartă cer perioade de aceeași durată și aceleași condiții naționale de acoperire ca în analiza statistică. Interpretarea locală rămâne descriptivă, deoarece acoperirea produselor pe teritoriu nu poate fi verificată.
@@ -72,6 +72,8 @@ Pentru comparații temporale, selectați același produs și perioade cu acoperi
 ### Interpretarea datelor locale
 
 Poziția unui pixel din apropierea unei limite administrative poate fi incertă. La scara hărții, contururile au rol orientativ.
+
+Pentru detecțiile recente, centrul pixelului trebuie să se afle în interiorul unei singure unități administrativ-teritoriale. Punctele aflate pe o limită, în afara teritoriului sau cu atribuire ambiguă sunt excluse din totalurile locale. În seriile istorice, criteriile de atribuire au variat. Diferențele dintre unitățile vecine se interpretează cu prudență.
 
 Pentru identificarea observațiilor repetate se folosesc data, ora, poziția, produsul și platforma satelitară. O corecție a coordonatelor poate face ca aceeași observație să apară de două ori.
 
