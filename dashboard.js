@@ -17,6 +17,10 @@ const stamp=date=>date?.split('-').reverse().join('.')||'—';
 const countyList=JGJ.features.map(f=>({id:f.properties.code,name:f.properties.jud_name,cc:f.properties.code,layer:'choro'}));
 const countyNames=Object.fromEntries(countyList.map(r=>[r.id,r.name]));
 const national='România';
+const zenodoDoi = '10.5281/zenodo.25533771';
+const citationTitle = 'FireAtlas România · v2.1.1';
+const citation = `Budileanu, M. (2026). ${citationTitle} [Software]. Zenodo. https://doi.org/${zenodoDoi}`;
+
 const labelLayer={choro:'map',uat:'map-pin',grid:'grid-3x3',points:'circle-dot',heat:'flame'};
 const sources=['MODIS','SNPP','NOAA20','NOAA21','D','N'];
 const cmpModes={side:'Alăturat',delta:'Diferență A − B'};
@@ -116,6 +120,7 @@ function header(){
  $('header').innerHTML=`<button class="brand" data-a="home"><img src="flame.svg" width="32" height="38" alt=""><span>Fire<span>Atlas</span></span><i>România</i></button>
  <nav aria-label="Secțiuni">${[['map','map','Hartă'],['charts','chart-no-axes-combined','Analize'],['live','radar','Detecții recente']].map(([t,i,n])=>node('tab:'+t,i,n,'navlink',state.tab===t?'aria-current="page"':'')).join('')}</nav>
  <div class="header-end"><div class="stamp">${icon('clock-3')}<span>Actualizat <b>${stamp(d.kpis.last_update)}</b></span></div>
+ ${node('cite','','Citează','btn citation-btn')}
  ${mini('help','circle-help','Despre date și metodologie')+mini('theme',isDark()?'sun':'moon','Schimbă tema')}<em></em>
  ${mini('share','share-2','Partajează selecția')+node('export','download','Exportă','btn primary','aria-label="Exportă"')}</div>`;
 }
@@ -401,6 +406,20 @@ async function action(key){
  <h3>Indicatori și limite</h3><p>FRP este puterea radiativă a focului în MW. Densitatea este numărul de detecții la 100 km² pe interval, cu arii aproximative în EPSG:3035. Limitele afișate sunt generalizate. Ariile provin din geometria sursă. Centrele grilei nu localizează detecțiile. Stratul termic estompează vizual valorile grilei și depinde de zoom.</p>
  <p>Liniuța marchează lipsa datelor. Comparați același produs în fila Analize. Introducerea VIIRS în 2012 modifică seria. Anul curent este parțial. FRP măsoară putere în MW. Unele medii istorice sunt rotunjite. Fișierele agregate nu permit reproducerea integrală din observațiile originale. Fluxul recent nu este un serviciu de avertizare.</p>
  <a href="https://github.com/mariusbudileanu/romania-fire-dashboard/blob/main/METHODOLOGY.md" target="_blank" rel="noopener">Metodologie și surse ↗</a>`);
+ case 'cite':
+   return show('Citează FireAtlas',`<p><a href="https://doi.org/${zenodoDoi}" target="_blank" rel="noopener">DOI ${zenodoDoi} · Zenodo ↗</a></p>
+   <label>Referință bibliografică<textarea id="citation-text" class="citation-text" readonly rows="4">${esc(citation)}</textarea></label>
+   ${node('copy-cite','copy','Copiază citarea','btn primary')}`);
+ case 'copy-cite':
+   try {
+     await navigator.clipboard.writeText(citation);
+     close();
+     note('Citare copiată');
+   } catch {
+     $('citation-text').focus();
+     $('citation-text').select();
+   }
+   return;
  case 'share':
    writeUrl();show('Partajează selecția',`<label>Legătură permanentă<input readonly id="permalink" value="${esc(location.href)}"></label>${node('copy','copy','Copiază','btn primary')}`);return $('permalink').select();
  case 'copy':

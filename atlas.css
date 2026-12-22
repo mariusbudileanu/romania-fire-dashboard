@@ -266,3 +266,7 @@ select,input:not([type=checkbox],[type=search]){width:100%;min-width:0;backgroun
  .summary .pair .btn{padding:0 7px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.citation-text{width:100%;margin:6px 0 12px;padding:8px;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;resize:vertical}
+.header-end .citation-btn{width:auto;padding-inline:8px;margin-left:0}
+.header-end .citation-btn span{display:inline}
