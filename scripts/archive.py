@@ -13,9 +13,19 @@ from shapely import Point
 from update_data import spatial_index
 
 
-def build(dest, files):
+def build(dest, files, gpkg=None):
     dest.mkdir(exist_ok=False)
-    tree, props = spatial_index()
+    geometry = gpkg or Path('uat.geojson')
+    if gpkg:
+        from boundaries import source
+        from shapely import STRtree, prepare
+        polygons, codes, _ = source(gpkg, 'natcode')
+        prepare(polygons)
+        tree = STRtree(polygons)
+        props = [{'siruta':code} for code in codes]
+        local = Transformer.from_crs(4326,3844,always_xy=True).transform
+    else:
+        tree, props = spatial_index()
     transform = Transformer.from_crs(4326,3035,always_xy=True).transform
     observations, qa, cells, power = {}, Counter(), defaultdict(set), defaultdict(list)
     manifest = {}
@@ -49,7 +59,7 @@ def build(dest, files):
                         state='duplicate' if observations[key]==frp else 'revision'
                     else:
                         observations[key]=frp
-                        pt=Point(x,y)
+                        pt=Point(*local(x,y)) if gpkg else Point(x,y)
                         hits=tree.query(pt,predicate='intersects')
                         if len(hits)!=1:
                             state='overlap' if len(hits) else 'outside_uat'
@@ -77,11 +87,16 @@ def build(dest, files):
             for src in sorted(set(products.values())):
                 n=counts[r['YEAR'],src]
                 writer.writerow([r['YEAR'],src,n,r[src],n-r[src]])
-    report=dict(inputs=manifest,qa=qa,geometry=hashlib.sha256(Path('uat.geojson').read_bytes()).hexdigest())
+    report=dict(inputs=manifest,qa=qa,geometry=hashlib.sha256(geometry.read_bytes()).hexdigest())
     (dest/'manifest.json').write_text(json.dumps(report,indent=2))
     print(report)
 
 
 if __name__=='__main__':
-    import sys
-    build(Path(sys.argv[1]),list(map(Path,sys.argv[2:])))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('dest',type=Path)
+    parser.add_argument('files',type=Path,nargs='+')
+    parser.add_argument('--gpkg',type=Path)
+    args = parser.parse_args()
+    build(args.dest,args.files,args.gpkg)
