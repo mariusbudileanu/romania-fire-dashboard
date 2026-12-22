@@ -10,7 +10,7 @@ from urllib.request import urlopen
 BASE = 'https://mariusbudileanu.github.io/romania-fire-dashboard/'
 RUNTIME = set('''index.html sentinel.html sentinel.mjs dashboard.js atlas.css stats.css flame.svg
 analysis.mjs map.mjs exports.mjs icons.mjs stats.mjs geography.js
-fires_data.js judete_timeseries.js recent_fires.js uat.geojson uat_stats.json areas.json
+fires_data.js judete_timeseries.js recent_fires.js uat.topo.json vendor/topojson-client.min.js uat_stats.json areas.json
 basemap/context.geojson basemap/relief.webp
 vendor/leaflet.js vendor/leaflet-heat.js vendor/leaflet.css vendor/chart.umd.min.js
 vendor/inter-latin-ext-wght-normal.woff2 vendor/inter-latin-wght-normal.woff2'''.split())

@@ -52,7 +52,7 @@ Pentru verificarea site-ului public folosiți `python tests/pages.py` și rulaț
 | `analysis.mjs`, `map.mjs`, `stats.mjs`, `exports.mjs` | Agregare, clasificări, straturi, grafice, tabele și exporturi |
 | `fires_data` și `judete_timeseries` | Perechi JSON și JavaScript cu agregate naționale, teritoriale și pe grilă |
 | `geography.js`, `judete_exact.geojson` | Județe, municipiul București și, în script, seria istorică de sezonalitate |
-| `uat.geojson`, `uat_stats.json` | Geometrii și agregate încărcate la cerere, legate prin SIRUTA |
+| `uat.topo.json`, `uat_stats.json` | Geometrii și agregate încărcate la cerere, legate prin SIRUTA |
 | `areas.json`, `basemap/` | Arii aproximative și fundal local |
 | `recent_fires.js` | Fereastra de observații recente cu momentul generării în UTC |
 
@@ -75,3 +75,19 @@ Aplicația rămâne statică. Instrumentele de mai jos rulează separat, din ră
 - `python scripts/recent_history.py ../istoric.csv.gz` extrage versiunile de observații dintr-o clonă completă. Nu însumați aceste rânduri cu observațiile istorice.
 - `FIRMS_RETIRED` acceptă la execuție identificatorii produselor retrase, separați prin spații, după confirmarea oficială. Implicit se interoghează toate. MODIS include Terra și Aqua. O platformă inactivă nu justifică oprirea întregului produs.
 - Din „Despre date și metodologie” deschideți modulul experimental Sentinel-3. Cu serverul local pornit, `python tests/sentinel.py` verifică importul și exportul pe date sintetice.
+
+### Reproducerea limitelor administrative
+
+Folosiți o copie separată a proiectului. Sursele GeoPackage private rămân în afara depozitului. Înainte de publicare, comparați codurile SIRUTA, ariile și atribuirile punctelor. Comenzile de generare rescriu fișierele derivate.
+
+```sh
+python scripts/boundaries.py ../ro_uat_poligon.gpkg ../ro_judete_poligon.gpkg
+python scripts/areas.py
+npm install --prefix ../build --ignore-scripts topojson-server@3.0.1 topojson-client@3.1.0
+NODE_PATH=../build/node_modules node scripts/pack-uat.cjs ../build/decoded.json
+python tests/coverage.py ../build/decoded.json
+python scripts/areas.py --check
+python scripts/validate.py
+```
+
+Sunt necesare pyogrio, Shapely 2.1+ cu GEOS 3.12+ și pyproj. Browserul folosește copia locală topojson-client 3.1.0, cu licența din vendor. Pentru analiza offline în Stereo 70 adăugați opțiunea `--gpkg ../ro_uat_poligon.gpkg` la comanda scripts/archive.py. Fișierul uat.geojson rămâne pentru procesarea NRT și teste.
