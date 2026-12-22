@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ro"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FireAtlas România · Sentinel-3</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+@font-face{font-family:Inter;src:url(vendor/inter-latin-ext-wght-normal.woff2)}
+*{box-sizing:border-box}body{margin:0;color:#14263f;background:#f4f6fa;font:16px/1.5 Inter,system-ui}
+main{max-width:1180px;padding:24px;margin:auto}a{color:#ab390d}h1{letter-spacing:-.04em;margin:.6em 0 .2em}
+section{background:white;border:1px solid #dfe5ef;border-radius:16px;padding:20px;margin-top:16px}
+.controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+label{font-weight:600;max-width:100%}input,select,button{display:block;font:inherit;border:1px solid #b8c5d5;border-radius:9px;padding:8px;max-width:100%;margin-top:4px;background:white}
+button{color:white;background:#bf390c;cursor:pointer}button:disabled{background:#626e80;cursor:default}
+#map{height:48vh;min-height:290px;border-radius:12px;background:#edf3f7}
+#status{font-weight:600}small{color:#425875}summary{cursor:pointer}code{overflow-wrap:anywhere}
+@media(max-width:620px){main{padding:12px}section{padding:14px}input{width:100%}}
+</style></head>
+<body><main><a href="./">← FireAtlas România</a>
+<h1>Copernicus Sentinel-3</h1>
+<strong>Modul experimental · import local SLSTR</strong>
+<p>Explorează separat observații S3A și S3B. Fișierul rămâne în browser. Totalurile NASA FIRMS rămân independente.</p>
+<section><details open><summary>Formatul CSV necesar</summary>
+<p>Pregătește observații validate pentru România, cu o linie per pixel și ora în UTC. Folosește antetul exact
+<code>utc,platform,lat,lon,frp_mw</code>. Platforma este S3A sau S3B. Data are forma AAAA-LL-ZZThh:mm:ssZ. Folosește punct zecimal și virgule între coloane.</p>
+<small>Se acceptă un CSV normalizat de maximum 5 MiB. Verifică în produsul sursă unitățile, indicatorii de calitate și drepturile de utilizare. Încadrarea dreptunghiulară include și zone din țările vecine.</small></details>
+<p><label>Fișier de observații<input type="file" id="file" accept=".csv,text/csv"></label></p>
+<div class="controls"><label>Platformă<select id="sat"><option value="">Ambele</option><option>S3A</option><option>S3B</option></select></label>
+<label>De la<input type="date" id="start"></label><label>Până la<input type="date" id="end"></label>
+<button disabled id="save">Exportă CSV</button></div>
+<p role="status" id="status">Alege un fișier pentru a vedea detecțiile.</p>
+<div id="map" aria-label="Observații SLSTR"></div>
+<p><b style="color:#00697b">● S3A</b> · <b style="color:#ab390d">● S3B</b> · FRP în MW</p>
+<small>Numărul anilor cu observații și valorile FRP descriu selecția încărcată. Repetarea unei observații în aceeași zonă nu identifică automat o sursă industrială.</small>
+</section></main>
+<script src="vendor/leaflet.js"></script><script src="geography.js"></script>
+<script type="module" src="sentinel.mjs"></script></body></html>

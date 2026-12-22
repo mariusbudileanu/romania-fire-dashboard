@@ -193,6 +193,8 @@ const chips=()=>`<div class="chips">${territories.map(r=>node('remove:'+r.id,'x'
 const targetRows=(from,to)=>rows(admin()?state.layer:'grid',from,to).filter(r=>!state.ujud||r.cc===state.ujud);
 const metricOK=k=>allRows.concat(allB).every(r=>finite(r[k]))&&(admin()||k!=='density');
 function refreshData(){
+ if(state.requestedMetric)state.metric=state.requestedMetric;
+ state.requestedMetric=null;
  const s=state;
  const available=places.filter(p=>p.layer===s.layer&&(!s.ujud||p.cc===s.ujud));
  const lookup=new Map(available.map(r=>[r.id,r]));
@@ -205,7 +207,7 @@ function refreshData(){
  const get=(a,b)=>summary(county?'choro':s.layer,county?[s.ujud]:s.ids,a,b,s.source);
  result=get(s.from,s.to);resultB=s.compare?get(s.bfrom,s.bto):null;
  allRows=targetRows(s.from,s.to);allB=s.compare?targetRows(s.bfrom,s.bto):[];
- if(!metricOK(s.metric)){s.metric='count';note('Indicator indisponibil pentru această selecție. Se afișează numărul de detecții.');}
+ if(!metricOK(s.metric)){s.requestedMetric=s.metric;s.metric='count';note('Indicator indisponibil pentru această selecție. Se afișează numărul de detecții.');}
  if(s.deltaMode&&(!s.compare||!admin()||!comparable())){
    s.deltaMode=false;note('Nu se pot calcula diferențe pentru aceste perioade sau straturi.');
  }
@@ -239,7 +241,11 @@ async function draw(reset=false,focus=false,push=false){
  if(s.tab==='charts')charts();
  else{
    tools();
-   if(tabLive())renderLive();else{profile();timeline();}
+   if(tabLive())renderLive();else{
+    profile();timeline();
+    if(s.requestedMetric)$('profile').insertAdjacentHTML('afterbegin',
+      `<p class="warn" role="status">${esc(metrics[s.requestedMetric])} nu este disponibil pentru selecția curentă. Harta arată numărul detecțiilor. Indicatorul revine când datele permit.</p>`);
+   }
    const shapes=tabLive()||s.layer!=='uat'?JGJ:s.ujud?{type:'FeatureCollection',features:geo.features.filter(f=>f.properties.cc===s.ujud)}:geo;
    const scale=atlas.render(s,tabLive()?[]:allRows,tabLive()?[]:allB,shapes,livePoints,reset);
    $('maps').querySelectorAll('.period-label').forEach(el=>el.remove());
@@ -260,6 +266,7 @@ function stop(){if(playing){clearInterval(playing);playing=null;if(result)timeli
 function change(patch={},reset=false,focus=false,push=false){
  stop();
  if(reset)state.view=null;
+ if('metric' in patch)state.requestedMetric=null;
  Object.assign(state,patch);
  if(push){$('profile').scrollTop=0;window.scrollTo(0,0);}
  return draw(reset,focus,push);
@@ -292,14 +299,24 @@ function renderLive(){
  const n=livePoints.length,age=(Date.now()-Date.parse(recent?.generated))/36e5;
  const extra=valid?recent.points.filter(p=>p.date<startDate).length:0;
  const feeds=valid&&recent.feed_rows;
- const empty=feeds?sources.slice(0,4).filter(k=>feeds[k]===0):[];
+ const health=valid&&recent.health;
+ const empty=feeds?sources.slice(0,4).filter(k=>feeds[k]===0&&(!health||health[k]?.state==='empty')):[];
+ const partial=health&&sources.slice(0,4).filter(k=>['invalid','offline'].includes(health[k]?.state)||health[k]?.gap);
+ const labels={retired:'retras din actualizare',ok:'răspuns valid',empty:'fără rânduri în fereastră',offline:'indisponibil',invalid:'date respinse'};
+ const details=feeds?sources.slice(0,4).map(k=>{
+   const info=health?.[k];
+   const state=info?.state;
+   const count=state==='retired'||state==='invalid'||state==='offline'?'—':fmt(feeds[k]);
+   return `<p><b>${k} · ${count}</b> ${esc(labels[state]||'')+(info?.window>5?' · '+info.window+' zile cu recuperări · ':' ')+esc(Object.entries(info?.platforms||{}).map(([k,n])=>k+' ('+n+')').join(', '))}<br>${info?.last_valid?'Ultimul răspuns valid · '+esc(info.last_valid):''}${info?.gap?' · interval de reconciliat':''}</p>`;
+ }).join(''):'';
  const warning=empty.length?' · Acoperire incertă · fără rânduri la import pentru '+empty.join(', '):'';
- const status=!valid?'Eroare de încărcare sau fișier NRT incomplet':!rangeOk?'Selectează 1–7 zile consecutive':!inside?'Fără date zilnice pentru intervalul integral':age>12?'Date vechi de '+Math.floor(age)+' ore':age<0?'Oră de generare în viitor':'Instantaneu recent';
+ const status=!valid?'Eroare de încărcare sau fișier NRT incomplet':!rangeOk?'Selectează 1–7 zile consecutive':!inside?'Fără date zilnice pentru intervalul integral':age>12?'Date vechi de '+Math.floor(age)+' ore':age<0?'Oră de generare în viitor':'Date generate acum '+Math.floor(age)+' h';
  const months=d.heatmap.map(r=>({date:r.YEAR+'-'+String(r.MONTH).padStart(2,'0'),n:r.count})).filter(m=>m.date>=a.slice(0,7)&&m.date<=b.slice(0,7));
  $('profile').innerHTML=`<section class="summary"><div class="overline">${icon('radar')} Flux NASA FIRMS</div><h1>Detecții recente</h1>
- <p id="live-status" class="warn">${status}${warning}</p>
+ <p id="live-status" class="warn">${status}${partial?.length?' · Actualizare parțială · '+partial.join(', '):''}${warning}</p>
  <a href="https://github.com/mariusbudileanu/romania-fire-dashboard/actions/workflows/update_firms.yml" target="_blank" rel="noopener">Verifică actualizările FIRMS ↗</a>
- ${feeds?'<p class="sub">Rânduri primite în fereastra completă, înainte de atribuirea geografică<br>'+sources.slice(0,4).map(k=>k+' · '+fmt(feeds[k])).join(' / ')+'</p>':''}
+ ${feeds?`<details class="sub"><summary>Starea surselor FIRMS</summary>Rânduri primite în cele cinci zile UTC, înainte de atribuirea geografică. Un răspuns valid nu garantează acoperirea.${details}
+ ${health?`În afara UAT · ${recent.exclusions?.outside_uat||0} · pe limită · ${recent.exclusions?.boundary||0} · suprapuneri · ${recent.exclusions?.overlap||0}. Posibile revizii · ${recent.revision_candidates?.length||0}. Include recuperări.`:''}</details>`:''}
  <p>${valid?stamp(end)+' · '+recent.generated.slice(11,19)+' UTC<br>'+stamp(startDate)+' – '+stamp(end)+' (zi parțială)':'Date indisponibile'}</p>
  <div class="pair"><label>De la<input type="date" id="live-date-from" value="${a}"></label><label>Până la<input type="date" id="live-date-to" value="${b}"></label></div>
  <label>Senzor${select('sensor',{ALL:'Toate produsele',...Object.fromEntries(sources.slice(0,4).map(s=>[s,s]))},sensor,'Senzor')}</label>
@@ -353,8 +370,8 @@ async function exportData(png){
     'Detecții repetabile. Acoperire variabilă.'].join(' ');
    await mapPNG(title,subtitle,foot);
  }else if(tabLive()){
-   const keys=['date','time','lat','lon','jud','uat','src','sat','frp','dn','confidence'];
-   csv('FIRMS-'+s.liveFrom+'-'+s.liveTo,keys,livePoints.map(p=>keys.map(k=>p[k])));
+   const keys=['date','time','lat','lon','jud','uat','src','sat','frp','dn','confidence','version','siruta','scan','track'];
+   csv('FIRMS-'+s.liveFrom+'-'+s.liveTo,[...keys,'snapshot_utc','product_status','gap'],livePoints.map(p=>[...keys.map(k=>p[k]??''),recent.generated,recent.health?.[p.src]?.state??'unknown',recent.health?.[p.src]?.gap??'unknown']));
  }else if(s.tab==='charts'){
    csv('FireAtlas-'+period(),['Teritoriu','Filtru','An','Detecții'],deriveSeries(result,s.from,s.to).values.map(y=>[nameOfSelection(),s.source,y.year,y.count]));
  }else{
@@ -379,9 +396,10 @@ async function action(key){
    if(s.source!=='ALL'&&k!=='charts')note('Harta reunește toate produsele și trecerile.');
    return change({tab:k},tabLive()||k==='live'||k==='map'&&!s.view,false,true);
  case 'help':return show('Despre FireAtlas',`<p>Fiecare detecție este o anomalie termică din arhiva NASA FIRMS atribuită României. Același foc poate fi detectat repetat. Sursele pot fi și industriale. Numărul de observații nu măsoară incendii distincte, suprafețe arse sau durate.</p>
+ <p><a href="sentinel.html">Copernicus Sentinel-3 · import local experimental ↗</a></p>
  <h3>Cum explorezi harta</h3><p>Apasă / pentru căutare. Folosește Shift + clic pentru mai multe teritorii de același tip sau alege două colțuri ale unui dreptunghi pentru a include centrele de încadrare. Apasă Esc pentru anulare. Selectează un an în cronologie sau compară două perioade.</p>
  <h3>Indicatori și limite</h3><p>FRP este puterea radiativă a focului în MW. Densitatea este numărul de detecții la 100 km² pe interval, cu arii aproximative în EPSG:3035. Limitele administrative se pot suprapune. Centrele grilei nu localizează detecțiile. Stratul termic estompează vizual valorile grilei și depinde de zoom.</p>
- <p>Liniuța marchează lipsa datelor. Senzorii și acoperirea variază. Fișierele agregate nu permit reproducerea integrală din observațiile originale. Fluxul recent nu este un serviciu de avertizare.</p>
+ <p>Liniuța marchează lipsa datelor. Comparați același produs în fila Analize. Introducerea VIIRS în 2012 modifică seria. Anul curent este parțial. FRP măsoară putere în MW. Unele medii istorice sunt rotunjite. Fișierele agregate nu permit reproducerea integrală din observațiile originale. Fluxul recent nu este un serviciu de avertizare.</p>
  <a href="https://github.com/mariusbudileanu/romania-fire-dashboard/blob/main/METHODOLOGY.md" target="_blank" rel="noopener">Metodologie și surse ↗</a>`);
  case 'share':
    writeUrl();show('Partajează selecția',`<label>Legătură permanentă<input readonly id="permalink" value="${esc(location.href)}"></label>${node('copy','copy','Copiază','btn primary')}`);return $('permalink').select();

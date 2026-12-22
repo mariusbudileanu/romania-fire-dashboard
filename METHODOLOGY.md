@@ -63,11 +63,23 @@ Cele 42 de unități de nivel județean includ municipiul București. Geometriil
 
 [API-ul FIRMS](https://firms.modaps.eosdis.nasa.gov/api/area/) este interogat pentru cele patru produse într-o fereastră de cinci zile UTC, în dreptunghiul 20,25–29,72° E și 43,61–48,27° N. Ultima zi este parțială. Marcajul de vechime apare la peste 12 ore de la generare. El depinde de ceasul dispozitivului și nu certifică starea serviciului NASA. În afara acestei ferestre, graficele lunare ale atlasului nu permit identificarea detecțiilor individuale.
 
-Importul verifică toate cele patru răspunsuri înaintea publicării. Un răspuns fără antet valid, o eroare de transport, un rând nevalid, patru produse fără observații sau pierderea suprapunerii dintre ferestre opresc actualizarea. Un produs cu antet valid și fără rânduri în fereastra de cinci date UTC este semnalat separat. Absența rândurilor nu confirmă acoperirea satelitară sau absența focului. Ziua suplimentară de la marginea intervalului, dacă este livrată, se exclude. Numerele pe produs din panou preced filtrarea geografică și deduplicarea. Fiecare rulare recitește fereastra, inclusiv produsele anterior goale. Observațiile întârziate pot fi recuperate automat numai cât timp rămân în fereastră. Pentru golurile mai vechi este necesară reconcilierea cu arhiva furnizorului. Testele folosesc răspunsuri simulate. Funcționarea integrală cu o cheie NASA reală și exhaustivitatea unui CSV valid sintactic rămân neconfirmate.
+Fiecare produs FIRMS are o stare de disponibilitate proprie. Dacă o sursă este indisponibilă sau răspunsul conține date nevalide, panoul poate afișa o actualizare parțială. Dacă toate sursele sunt indisponibile sau fără observații, rămân afișate ultimele date disponibile. Consultați data și ora UTC înainte de a interpreta rezultatele.
+
+În secțiunea „Starea surselor FIRMS”, numărul de observații primite pentru fiecare produs include și punctele care nu îndeplinesc criteriile de atribuire teritorială. După o întrerupere, unele observații pot apărea cu întârziere.
+
+Pentru comparații temporale, selectați același produs și perioade cu acoperire comparabilă. Introducerea VIIRS și schimbările constelației pot produce discontinuități.
+
+### Interpretarea datelor locale
+
+Poziția unui pixel din apropierea unei limite administrative poate fi incertă. La scara hărții, contururile au rol orientativ.
 
 Pentru identificarea observațiilor repetate se folosesc data, ora, poziția, produsul și platforma satelitară. O corecție a coordonatelor poate face ca aceeași observație să apară de două ori.
 
 Încrederea se citește în convenția produsului atunci când este disponibilă. Importul nu aplică un prag comun de încredere. În fereastra selectată, numărul și media FRP folosesc doar punctele atribuite care trec filtrul de produs. Simbolurile recente codifică FRP cu praguri de 2, 5, 15 și 50 MW și raza în pixeli `min(18, 4 + 1,2 × √FRP)`. Zero înseamnă că fișierul disponibil nu conține puncte eligibile pentru filtrele alese. Un fișier lipsă, neactualizat sau invalid nu poate confirma absența detecțiilor.
+
+### Copernicus Sentinel-3
+
+Modulul experimental permite explorarea separată a observațiilor SLSTR dintr-un fișier CSV local. Filtrele disting platformele S3A și S3B. Percentila 95 folosește rangul superior. Observațiile rămân separate de seria FIRMS. Pentru citare, păstrați sursa, versiunea produsului, data interogării și criteriile de selecție.
 
 ## Sursele fundalului cartografic
 
