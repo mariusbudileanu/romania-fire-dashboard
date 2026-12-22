@@ -307,21 +307,21 @@ function renderLive(){
  const health=valid&&recent.health;
  const empty=feeds?sources.slice(0,4).filter(k=>feeds[k]===0&&(!health||health[k]?.state==='empty')):[];
  const partial=health&&sources.slice(0,4).filter(k=>['invalid','offline'].includes(health[k]?.state)||health[k]?.gap);
- const labels={retired:'retras din actualizare',ok:'răspuns valid',empty:'fără rânduri în fereastră',offline:'indisponibil',invalid:'date respinse'};
+ const labels={retired:'retras din actualizare',ok:'răspuns valid',empty:'fără observații în interval',offline:'indisponibil',invalid:'date respinse'};
  const details=feeds?sources.slice(0,4).map(k=>{
    const info=health?.[k];
    const state=info?.state;
    const count=state==='retired'||state==='invalid'||state==='offline'?'—':fmt(feeds[k]);
-   return `<p><b>${k} · ${count}</b> ${esc(labels[state]||'')+(info?.window>5?' · '+info.window+' zile cu recuperări · ':' ')+esc(Object.entries(info?.platforms||{}).map(([k,n])=>k+' ('+n+')').join(', '))}<br>${info?.last_valid?'Ultimul răspuns valid · '+esc(info.last_valid):''}${info?.gap?' · interval de reconciliat':''}</p>`;
+   return `<p><b>${k} · ${count}</b> ${esc(labels[state]||'')+(info?.window>5?' · '+info.window+' zile cu recuperări · ':' ')+esc(Object.entries(info?.platforms||{}).map(([k,n])=>k+' ('+n+')').join(', '))}<br>${info?.last_valid?'Ultimul răspuns valid · '+esc(info.last_valid):''}${info?.gap?' · date incomplete pentru o parte din interval':''}</p>`;
  }).join(''):'';
- const warning=empty.length?' · Acoperire incertă · fără rânduri la import pentru '+empty.join(', '):'';
+ const warning=empty.length?' · Acoperire incertă · fără observații primite de la '+empty.join(', '):'';
  const status=!valid?'Eroare de încărcare sau fișier NRT incomplet':!rangeOk?'Selectează 1–7 zile consecutive':!inside?'Fără date zilnice pentru intervalul integral':age>12?'Date vechi de '+Math.floor(age)+' ore':age<0?'Oră de generare în viitor':'Date generate acum '+Math.floor(age)+' h';
  const months=d.heatmap.map(r=>({date:r.YEAR+'-'+String(r.MONTH).padStart(2,'0'),n:r.count})).filter(m=>m.date>=a.slice(0,7)&&m.date<=b.slice(0,7));
  $('profile').innerHTML=`<section class="summary"><div class="overline">${icon('radar')} Flux NASA FIRMS</div><h1>Detecții recente</h1>
  <p id="live-status" class="warn">${status}${partial?.length?' · Actualizare parțială · '+partial.join(', '):''}${warning}</p>
  <a href="https://github.com/mariusbudileanu/romania-fire-dashboard/actions/workflows/update_firms.yml" target="_blank" rel="noopener">Verifică actualizările FIRMS ↗</a>
- ${feeds?`<details class="sub"><summary>Starea surselor FIRMS</summary>Rânduri primite în cele cinci zile UTC, înainte de atribuirea geografică. Un răspuns valid nu garantează acoperirea.${details}
- ${health?`În afara UAT · ${recent.exclusions?.outside_uat||0} · pe limită · ${recent.exclusions?.boundary||0} · suprapuneri · ${recent.exclusions?.overlap||0}. Posibile revizii · ${recent.revision_candidates?.length||0}. Include recuperări.`:''}</details>`:''}
+ ${feeds?`<details class="sub"><summary>Starea surselor FIRMS</summary>Numărul de observații primite în ultimele cinci zile UTC include și punctele din afara României. Acoperirea poate fi incompletă.${details}
+ ${health?`Pentru totalurile locale sunt luate în calcul doar detecțiile din interiorul unei singure unități administrative.`:''}</details>`:''}
  <p>${valid?stamp(end)+' · '+recent.generated.slice(11,19)+' UTC<br>'+stamp(startDate)+' – '+stamp(end)+' (zi parțială)':'Date indisponibile'}</p>
  <div class="pair"><label>De la<input type="date" id="live-date-from" value="${a}"></label><label>Până la<input type="date" id="live-date-to" value="${b}"></label></div>
  <label>Senzor${select('sensor',{ALL:'Toate produsele',...Object.fromEntries(sources.slice(0,4).map(s=>[s,s]))},sensor,'Senzor')}</label>
@@ -403,8 +403,8 @@ async function action(key){
  case 'help':return show('Despre FireAtlas',`<p>Fiecare detecție este o anomalie termică din arhiva NASA FIRMS atribuită României. Același foc poate fi detectat repetat. Sursele pot fi și industriale. Numărul de observații nu măsoară incendii distincte, suprafețe arse sau durate.</p>
  <p><a href="sentinel.html">Copernicus Sentinel-3 · import local experimental ↗</a></p>
  <h3>Cum explorezi harta</h3><p>Apasă / pentru căutare. Folosește Shift + clic pentru mai multe teritorii de același tip sau alege două colțuri ale unui dreptunghi pentru a include centrele de încadrare. Apasă Esc pentru anulare. Selectează un an în cronologie sau compară două perioade.</p>
- <h3>Indicatori și limite</h3><p>FRP este puterea radiativă a focului în MW. Densitatea este numărul de detecții la 100 km² pe interval, cu arii aproximative în EPSG:3035. Limitele afișate sunt generalizate. Ariile provin din geometria sursă. Centrele grilei nu localizează detecțiile. Stratul termic estompează vizual valorile grilei și depinde de zoom.</p>
- <p>Liniuța marchează lipsa datelor. Comparați același produs în fila Analize. Introducerea VIIRS în 2012 modifică seria. Anul curent este parțial. FRP măsoară putere în MW. Unele medii istorice sunt rotunjite. Fișierele agregate nu permit reproducerea integrală din observațiile originale. Fluxul recent nu este un serviciu de avertizare.</p>
+ <h3>Indicatori și limite</h3><p>FRP este puterea radiativă a focului în MW. Densitatea este numărul de detecții la 100 km² pe interval, cu arii aproximative în EPSG:3035. Contururile de pe hartă sunt orientative. Atribuirea detecțiilor din apropierea limitelor poate fi incertă. Centrele grilei nu localizează detecțiile. Stratul termic estompează vizual valorile grilei și depinde de zoom.</p>
+ <p>Liniuța marchează lipsa datelor. Pentru comparații în timp, selectează același produs în fila Analize. Introducerea VIIRS în 2012 modifică seria. Anul curent este parțial. Unele medii istorice sunt rotunjite. Totalurile lunare nu indică zilele exacte ale detecțiilor. Fluxul recent nu este un serviciu de avertizare.</p>
  <a href="https://github.com/mariusbudileanu/romania-fire-dashboard/blob/main/METHODOLOGY.md" target="_blank" rel="noopener">Metodologie și surse ↗</a>`);
  case 'cite':
    return show('Citează FireAtlas',`<p><a href="https://doi.org/${zenodoDoi}" target="_blank" rel="noopener">DOI ${zenodoDoi} · Zenodo ↗</a></p>

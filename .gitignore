@@ -1,3 +1,7 @@
 __pycache__/
 .venv/
 test-results/
+*.gpkg
+*.gpkg-*
+*.7z
+*.zip

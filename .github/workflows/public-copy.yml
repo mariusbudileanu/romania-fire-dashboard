@@ -1,0 +1,15 @@
+name: Public documentation
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths: ['**.md','**.html','**.mjs','dashboard.js','tests/public_copy.py']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/public_copy.py
