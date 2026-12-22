@@ -148,6 +148,7 @@
         "active": "NRT"
       }
     },
+    "sp_available": "2026-10-31",
     "through": "2026-12-22"
   },
   "VIIRS_NOAA20": {
@@ -294,6 +295,7 @@
         "active": "NRT"
       }
     },
+    "sp_available": "2026-09-30",
     "through": "2026-12-22"
   },
   "VIIRS_NOAA21": {
@@ -440,6 +442,7 @@
         "active": "NRT"
       }
     },
+    "sp_available": "2026-09-30",
     "through": "2026-12-22"
   },
   "VIIRS_SNPP": {
@@ -586,6 +589,7 @@
         "active": "NRT"
       }
     },
+    "sp_available": "2026-09-30",
     "through": "2026-12-22"
   }
 }
