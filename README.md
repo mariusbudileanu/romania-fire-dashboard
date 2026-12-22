@@ -17,7 +17,7 @@ Pentru a cita o analiză, păstrați legătura selecției, data actualizării, r
 
 Datele provin din [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/). [Metodologia](METHODOLOGY.md) descrie indicatorii, acoperirea temporală, limitele interpretării și sursele cartografice.
 
-
+[Arhiva de observații NASA FIRMS](FIRMS_ARCHIVE.md)
 
 ## Rulare locală
 

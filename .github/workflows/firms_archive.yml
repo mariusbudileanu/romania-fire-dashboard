@@ -1,0 +1,46 @@
+name: Archive FIRMS observations
+on:
+  schedule:
+    - cron: '32 4,10,16,22 * * *'
+  workflow_dispatch:
+  push:
+    branches: [firms-continuity]
+    paths: ['scripts/firms_store.py', '.github/workflows/firms_archive.yml']
+concurrency:
+  group: firms-source-archive
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/firms-continuity'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4.2.2
+        with:
+          ref: firms-observations
+          path: storage
+      - run: python3 tests/test_firms_store.py
+      - name: Fetch and verify source months
+        env:
+          FIRMS_API_KEY: ${{ secrets.FIRMS_API_KEY }}
+        run: |
+          status=0
+          python3 scripts/firms_store.py storage || status=$?
+          if [ "$status" != 0 ] && [ "$status" != 2 ]; then exit "$status"; fi
+          python3 scripts/firms_store.py storage --check
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            cd storage
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add index.json SP NRT
+            if ! git diff --cached --quiet; then
+              git commit -m "Archive FIRMS observations $(date -u +%FT%TZ)"
+              git push origin HEAD:firms-observations
+            fi
+          fi
+          exit "$status"
