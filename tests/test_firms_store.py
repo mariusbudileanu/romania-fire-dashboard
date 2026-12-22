@@ -1,5 +1,7 @@
 import sys
 import tempfile
+from contextlib import redirect_stdout
+import io
 import unittest
 from pathlib import Path
 from datetime import date
@@ -45,7 +47,8 @@ class ArchiveTests(unittest.TestCase):
 
     def test_empty_changed_and_error(self):
         self.store.promote(P,M,D,L,sp)
-        self.store.promote(P,M,D,T,lambda *a:{})
+        with redirect_stdout(io.StringIO()):
+            self.store.promote(P,M,D,T,lambda *a:{})
         self.assertNotIn('pending',self.meta)
         self.store.promote(P,M,D,T,sp)
         def fail(*args):

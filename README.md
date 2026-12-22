@@ -91,3 +91,5 @@ python scripts/validate.py
 ```
 
 Sunt necesare pyogrio, Shapely 2.1+ cu GEOS 3.12+ și pyproj. Browserul folosește copia locală topojson-client 3.1.0, cu licența din vendor. Pentru analiza offline în Stereo 70 adăugați opțiunea `--gpkg ../ro_uat_poligon.gpkg` la comanda scripts/archive.py. Fișierul uat.geojson rămâne pentru procesarea NRT și teste.
+
+[Arhiva permanentă FIRMS și reconcilierea cu produsele standard](FIRMS_ARCHIVE.md)
