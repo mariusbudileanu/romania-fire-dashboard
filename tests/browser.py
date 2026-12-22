@@ -509,6 +509,11 @@ if __name__ == '__main__':
         assert p.evaluate("document.querySelector('#map .relief').naturalWidth>0")
         width()
         shot('after-map')
+        click('cite')
+        doi = 'https://doi.org/10.5281/zenodo.25533771'
+        check(p.locator('#dialog a').get_attribute('href'), doi)
+        assert p.locator('#citation-text').input_value().endswith(doi)
+        p.keyboard.press('Escape')
         click('help')
         assert p.is_visible('#dialog')
         p.keyboard.press('Escape')
