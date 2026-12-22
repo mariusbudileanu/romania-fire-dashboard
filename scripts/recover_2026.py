@@ -7,7 +7,7 @@ dest = Path('recovery')
 dest.mkdir(exist_ok=True)
 key = os.environ['FIRMS_API_KEY']
 end = date(2026,12,22)
-bbox = '20,43.5,30,48.5'
+bbox = '20.0,43.5,30.0,48.5'
 fields = 'latitude longitude brightness bright_ti4 scan track acq_date acq_time satellite instrument confidence version bright_t31 bright_ti5 frp daynight type'.split()
 
 def get(product, start, n):
@@ -17,12 +17,15 @@ def get(product, start, n):
             data = f.read().decode('utf-8-sig')
         rows = csv.DictReader(io.StringIO(data))
         if key in data or not set('latitude longitude acq_date acq_time satellite frp'.split()) <= set(rows.fieldnames or []):
+            reason = next((token for token in ['Invalid','invalid','limit','days','date','available','MAP_KEY','Error','Forbidden','No data','DOCTYPE'] if token in data),'unknown')
+            print(f'::warning::{product} {start} response {reason} size {len(data)}')
             return None
         values = list(rows)
         if any(not start <= date.fromisoformat(r['acq_date']) < start+timedelta(days=n) for r in values):
             return None
         return values
-    except Exception:
+    except Exception as e:
+        print(f'::warning::{product} {start} {type(e).__name__} {getattr(e, "code", 0)}')
         return None
 
 for kind in ['NRT','SP']:
@@ -30,10 +33,10 @@ for kind in ['NRT','SP']:
         product = sensor+'_'+kind
         start = date(2026,1,1)
         failed = count = 0
-        while start <= end and failed < 3:
-            n = min(10,(end-start).days+1)
+        while start <= end and failed < 2:
+            n = min(5,(end-start).days+1)
             rows = get(product,start,n)
-            time.sleep(.35)
+            time.sleep(.5)
             if rows is None:
                 failed += 1
                 print(product,start,'unavailable',flush=True)
