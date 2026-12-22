@@ -317,7 +317,10 @@ export function renderStats(container,ctx) {
       const area=s.ids.length>10?s.ids.length+'-'+group:s.ids.length?s.ids.join('-'):'RO';
       const suffix=statArchive.contains(el)?'arhiva'+(csv==='season'?'-'+(seasonArea.value||'RO'):'')
         :[csv==='annual'?modesSelect.value:null,area,source,interval,reference].filter(Boolean).join('-');
-      ctx.csv('analiza-'+csv+'-'+suffix,report.headers,report.rows);
+      const legacy=statArchive.contains(el);
+      const note=csv==='confidence'?'Conversie MODIS nedocumentată':csv==='season'?'Intervale aproximative':'';
+      ctx.csv('analiza-'+csv+'-'+suffix,[...report.headers,'Serie','Precizări','Actualizare atlas UTC'],
+        report.rows.map(row=>[...row,legacy?'Arhivă istorică fixă':scope,note,data.kpis.last_update]));
     }
     if(png)ctx.saveChart(get('stat-'+png),report.title);
   };

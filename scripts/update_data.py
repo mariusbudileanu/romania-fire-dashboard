@@ -1,4 +1,5 @@
 """Validate all NRT feeds before a single Git publication. Run at repository root."""
+from collections import Counter
 import csv
 import hashlib
 import io
@@ -22,11 +23,16 @@ FILES = ('fires_data.json','fires_data.js','judete_timeseries.json','judete_time
          'uat_stats.json','recent_fires.js')
 
 
-def fetch(src):
+SATELLITES = {'SNPP': {'N','SNPP'}, 'NOAA20': {'N20','NOAA20'},
+              'NOAA21': {'N21','NOAA21'}, 'MODIS': {'Terra','Aqua'}}
+MAX_WINDOW = 10
+
+
+def fetch(src, days=DAYS):
     key = os.environ.get('FIRMS_API_KEY')
     if not key:
         raise RuntimeError('Missing FIRMS_API_KEY')
-    url = f'https://firms.modaps.eosdis.nasa.gov/api/area/csv/{key}/{src}/{BBOX}/{DAYS}'
+    url = f'https://firms.modaps.eosdis.nasa.gov/api/area/csv/{key}/{src}/{BBOX}/{days}'
     try:
         with urllib.request.urlopen(url,timeout=60) as response:
             if response.status != 200:
@@ -36,7 +42,7 @@ def fetch(src):
         raise RuntimeError(f'FIRMS unavailable for {src}') from None
 
 
-def parse_csv(content, src, now, *, allow_empty=False):
+def parse_csv(content, src, now, *, allow_empty=False, days=DAYS):
     reader = csv.DictReader(io.StringIO(content), strict=True)
     required = {'latitude','longitude','acq_date','acq_time','satellite','frp','daynight',
                 'version','confidence','brightness' if src == 'MODIS' else 'bright_ti4'}
@@ -56,13 +62,28 @@ def parse_csv(content, src, now, *, allow_empty=False):
                 and re.fullmatch('[a-zA-Z0-9_-]+',row['satellite']) and row['version']
                 and row['confidence'] and stamp.strftime('%Y-%m-%d %H%M') == day+' '+time
                 and row['acq_time'].isdigit() and stamp <= now
-                and (now.date()-stamp.date()).days <= DAYS):
+                and (now.date()-stamp.date()).days <= days):
             raise ValueError('Invalid observation for '+src)
         # FIRMS may include the preceding UTC date at the range boundary.
-        # Validate its rows but keep only the five requested calendar dates.
-        if (now.date()-stamp.date()).days == DAYS:
+        # Validate its rows but keep only the requested calendar dates.
+        if (now.date()-stamp.date()).days == days:
             continue
-        result.append(dict(lat=lat,lon=lon,date=day,time=time,src=src,sat=row['satellite'],
+        confidence = row['confidence']
+        if src == 'MODIS':
+            valid = confidence.isdecimal() and 0 <= int(confidence) <= 100
+        else:
+            valid = confidence.lower() in ('l','n','h')
+        if (not valid or row['satellite'] not in SATELLITES[src]
+                or not re.fullmatch(r'\d+(?:\.\d+)?(?:NRT|RT|URT)', row['version'])):
+            raise ValueError('Product metadata mismatch')
+        extra = {}
+        for field in ('scan','track'):
+            if field in row:
+                value = float(row[field])
+                if not math.isfinite(value) or value <= 0:
+                    raise ValueError('Invalid pixel size')
+                extra[field] = value
+        result.append(dict(**extra,lat=lat,lon=lon,date=day,time=time,src=src,sat=row['satellite'],
                            dn=row['daynight'],frp=frp,brightness=bt,version=row['version'],
                            confidence=row['confidence']))
     if not result and not allow_empty:
@@ -86,6 +107,7 @@ def locate(index, p):
 
 def key(p):
     terms = [p[k] for k in ('date','time','lat','lon','src','sat')]
+    terms[-1] = dict(SNPP="N",NOAA20="N20",NOAA21="N21").get(terms[-1],terms[-1])
     return hashlib.sha256(json.dumps(terms).encode()).hexdigest()
 
 
@@ -121,6 +143,8 @@ def accumulate(r, frp, full=True):
     if full and (not n or 'frp_sum' in r):
         r['frp_sum'] = total
     else:
+        if n and '_sum' not in r and 'frp_sum' not in r:
+            r['estimated_sum'] = True
         r['_sum'] = total
     if full and (not n or 'frp_max' in r):
         r['frp_max'] = max(r.get('frp_max',0),frp)
@@ -172,27 +196,44 @@ def update(now, download=fetch):
     d,jt,u = [json.loads(Path(p).read_text()) for p in FILES[0:5:2]]
     recent = json.loads(Path('recent_fires.js').read_text().split('=',1)[1].rstrip(';'))
     last = datetime.fromisoformat(recent['generated'].replace('Z','+00:00'))
-    if last > now or (now.date()-last.date()).days >= DAYS:
+    if last > now or (now.date()-last.date()).days >= MAX_WINDOW:
         raise ValueError('Gap exceeds overlap. Backfill required.')
-    raw, feeds, failures = [], {}, []
+    raw, feeds, health = [], {}, {}
+    stamp = now.strftime('%Y-%m-%dT%H:%M:%SZ')
+    cutoff = (now.date()-timedelta(days=DAYS-1)).isoformat()
+    retired = set(os.environ.get('FIRMS_RETIRED','').split())
+    if not retired.issubset(SOURCES.values()):
+        raise ValueError('Unknown retired product')
     for product, name in SOURCES.items():
-        try:
-            batch = parse_csv(download(product), name, now, allow_empty=True)
-        except (RuntimeError, ValueError, csv.Error, OverflowError) as exc:
-            # Never log response bodies, request URLs or conversion exceptions.
-            failures.append(name)
-            print(f'{name}: failed ({type(exc).__name__})')
+        previous = recent.get('health', {}).get(name, {})
+        checked = previous.get('last_valid') or recent['generated']
+        elapsed = (now.date()-datetime.fromisoformat(checked.replace('Z','+00:00')).date()).days
+        window = min(MAX_WINDOW, max(DAYS, elapsed+1))
+        info = health[name] = dict(last_valid=checked, window=window,
+                                   gap=previous.get('gap') or elapsed >= MAX_WINDOW)
+        if name in retired:
+            feeds[name] = 0
+            info.update(state='retired', gap=bool(previous.get('gap')))
             continue
-        feeds[name] = len(batch)
+        try:
+            content = download(product) if window == DAYS else download(product,window)
+            batch = parse_csv(content, name, now, allow_empty=True, days=window)
+        except (RuntimeError, ValueError, csv.Error, OverflowError) as exc:
+            feeds[name] = 0
+            info['state'] = 'offline' if isinstance(exc,RuntimeError) else 'invalid'
+            print(f'::warning::{name}: {info["state"]}')
+            continue
+        feeds[name] = sum(p['date'] >= cutoff for p in batch)
+        info.update(state='ok' if feeds[name] else 'empty', last_valid=stamp,
+                    recovered_rows=len(batch)-feeds[name],
+                    platforms=dict(Counter(p['sat'] for p in batch)))
         raw.extend(batch)
-        print(f'{name}: {len(batch)} rows in UTC window')
-    if failures:
-        raise ValueError('Invalid or unavailable FIRMS products: '+', '.join(failures))
-    if not raw:
-        raise ValueError('All FIRMS products empty. Check coverage before publishing.')
-    if not all(feeds.values()):
-        print('::warning::No rows for '+', '.join(k for k,v in feeds.items() if not v)
-              +'. Coverage unconfirmed. Retrying the rolling window on each run.')
+    if not any(feeds.values()):
+        raise ValueError('No valid current observations. Retain previous snapshot.')
+    if any(v['gap'] or v['state'] not in ('ok','retired') for v in health.values()):
+        print('::warning::Check product coverage and archive gaps')
+    exclusions = Counter()
+    revisions = {}
     idx = spatial_index()
     old = {key(p):p for p in recent['points']}
     seen = set(d['seen_keys']) | set(old)
@@ -200,10 +241,15 @@ def update(now, download=fetch):
     skipped = 0
     for p in raw:
         k = key(p)
+        prior = old.get(k)
+        if prior and any(prior.get(f) != p.get(f) for f in ('frp','dn','confidence','version','brightness')):
+            revisions[k] = p
         if k in seen or legacy_match(p, old):
             continue
         props = locate(idx,p)
         if props is None:
+            hits = idx[0].query(Point(p['lon'],p['lat']),predicate='intersects')
+            exclusions['overlap' if len(hits)>1 else 'boundary' if len(hits) else 'outside_uat'] += 1
             skipped += 1
             continue
         p.update(jud=props['cc'],uat=props['name'],siruta=props['siruta'])
@@ -220,7 +266,8 @@ def update(now, download=fetch):
     points = sorted((p for p in old.values() if p['date']>=cutoff),
                     key=lambda p:(p['date'],p['time']),reverse=True)
     recent = dict(points=points,count=len(points),generated=now.strftime('%Y-%m-%dT%H:%M:%SZ'),
-                  days_covered=DAYS,unassigned_in_bbox=skipped,feed_rows=feeds)
+                  days_covered=DAYS,unassigned_in_bbox=skipped,feed_rows=feeds, health=health,
+                  exclusions=dict(exclusions), revision_candidates=list(revisions.values()))
     root = Path.cwd()
     with tempfile.TemporaryDirectory(dir=root) as temp:
         try:
