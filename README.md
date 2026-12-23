@@ -1,8 +1,16 @@
 # FireAtlas România
 
+[![Atlas interactiv](https://img.shields.io/badge/Deschide-atlasul-cc450e)](https://mariusbudileanu.github.io/romania-fire-dashboard/) [![Licență MIT](https://img.shields.io/badge/Licen%C8%9B%C4%83-MIT-0f6b8c)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25533771.svg)](https://doi.org/10.5281/zenodo.25533771)
+
 [Deschide harta](https://mariusbudileanu.github.io/romania-fire-dashboard/) · [Analize](https://mariusbudileanu.github.io/romania-fire-dashboard/?tab=charts) · [Detecții recente](https://mariusbudileanu.github.io/romania-fire-dashboard/?tab=live) · [Metodologie și surse](METHODOLOGY.md)
 
-FireAtlas permite explorarea înregistrărilor de anomalii termice NASA FIRMS atribuite României. Aceeași sursă poate apărea în mai mulți pixeli sau la trecerile succesive ale sateliților. Printre surse se pot afla și instalații industriale. Din aceste date nu se pot deduce numărul incendiilor distincte, suprafața arsă sau durata lor. Atlasul nu oferă avertizări de urgență.
+**FireAtlas România** este un atlas interactiv al anomaliilor termice observate din satelit în România începând din anul 2000. Reunește detecțiile senzorilor **MODIS și VIIRS** din [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) și permite explorarea lor la nivel național, pe județe și pentru cele 3.186 de unități administrativ-teritoriale (UAT).
+
+În ce luni apar cele mai multe detecții într-un județ? Cum se schimbă distribuția lor de la un an la altul? Puteți compara două hărți la aceeași scară de valori, urmări evoluția lunară și exporta tabelele pentru propriile analize. La compararea anilor, țineți cont de schimbările de senzori și de acoperire.
+
+*FireAtlas Romania is an interactive atlas of satellite thermal anomalies recorded in Romania since 2000. Explore NASA FIRMS observations from MODIS and VIIRS, compare annual maps, examine seasonal patterns and export local statistics. A detection does not necessarily correspond to a separate fire.*
+
+**Cum se interpretează o detecție.** Aceeași sursă poate apărea în mai mulți pixeli sau la trecerile succesive ale sateliților. Printre surse se pot afla și instalații industriale. Din aceste date nu se pot deduce numărul incendiilor distincte, suprafața arsă sau durata lor. Atlasul nu oferă avertizări de urgență.
 
 ## Cum se explorează datele
 
@@ -14,6 +22,10 @@ FireAtlas permite explorarea înregistrărilor de anomalii termice NASA FIRMS at
 Pentru a cita o analiză, păstrați legătura selecției, data actualizării, revizia Git a datelor și exportul. Linkul redeschide filtrele pe datele disponibile la momentul accesării. O actualizare poate modifica rezultatele aceleiași interogări.
 
 ## Surse și citare
+
+Budileanu, M. (2026). *FireAtlas România* (v2.1.1) [Software]. Zenodo. [10.5281/zenodo.25533771](https://doi.org/10.5281/zenodo.25533771)
+
+[Toate versiunile proiectului pe Zenodo](https://doi.org/10.5281/zenodo.25533770)
 
 Datele provin din [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/). [Metodologia](METHODOLOGY.md) descrie indicatorii, acoperirea temporală, limitele interpretării și sursele cartografice.
 
@@ -29,4 +41,8 @@ python -m http.server 8765 --bind 127.0.0.1
 
 Deschideți [atlasul local](http://127.0.0.1:8765/) într-un browser cu JavaScript activ. Vizualizarea folosește resurse locale și nu necesită o cheie NASA.
 
-[Licențele bibliotecilor, fonturilor și pictogramelor](vendor/)
+## Licență și atribuiri
+
+Codul original FireAtlas România este disponibil sub [licența MIT](LICENSE).
+
+Datele NASA FIRMS, limitele administrative și fundalurile cartografice își păstrează condițiile de utilizare și atribuire. Consultați [sursele cartografice și metodologia](METHODOLOGY.md) și [licențele bibliotecilor, fonturilor și pictogramelor](vendor/).
