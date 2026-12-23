@@ -1,0 +1,24 @@
+name: FIRMS standard archive
+on:
+  push:
+    branches: [firms-history]
+    paths: ['scripts/history_sp.py', '.github/workflows/history-sp.yml']
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -u scripts/history_sp.py
+        env:
+          FIRMS_API_KEY: ${{ secrets.FIRMS_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: standard
+          path: recovery/*.csv
+          retention-days: 2
