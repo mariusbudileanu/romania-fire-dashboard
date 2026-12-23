@@ -149,7 +149,7 @@
       }
     },
     "sp_available": "2026-10-31",
-    "through": "2026-12-22"
+    "through": "2026-12-23"
   },
   "VIIRS_NOAA20": {
     "months": {
@@ -289,14 +289,14 @@
       "2026-12": {
         "NRT": {
           "file": "NRT/VIIRS_NOAA20/2026-12.csv",
-          "rows": 48,
-          "sha256": "d599f6beff1362922fa7d9dec204f8489ba7ccfce508de48154165b4647dfc84"
+          "rows": 54,
+          "sha256": "a8c14b73ec9f07936c6c2de8276fb680b857dd92be5f0bcadc2044b05f2ab2e3"
         },
         "active": "NRT"
       }
     },
     "sp_available": "2026-09-30",
-    "through": "2026-12-22"
+    "through": "2026-12-23"
   },
   "VIIRS_NOAA21": {
     "months": {
@@ -443,7 +443,7 @@
       }
     },
     "sp_available": "2026-09-30",
-    "through": "2026-12-22"
+    "through": "2026-12-23"
   },
   "VIIRS_SNPP": {
     "months": {
@@ -590,6 +590,6 @@
       }
     },
     "sp_available": "2026-09-30",
-    "through": "2026-12-22"
+    "through": "2026-12-23"
   }
 }
