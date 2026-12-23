@@ -152,10 +152,10 @@ export function renderStats(container,ctx) {
     ${!matrixAvailable?'<p class="st-note">'+icon('info')+'<span>Matricea lună × an și distribuțiile pe produse și zi/noapte sunt disponibile numai la nivel național, fără filtru de sursă. '+(!showMonths?'Distribuția lunară există doar pentru întreaga arhivă la nivel de județ și pentru intervale naționale fără filtru.':'')+'</span></p>':''}
     <details id="stat-archive" class="st-archive"><summary>Serii de referință și maxime istorice <span>Independent de filtrele curente</span></summary>
       <div class="st-grid">
-        ${card('season','Sezonalitate istorică',fmt(fixedSeason)+' înregistrări naționale · 36 intervale originale de circa 10 zile. Delimitarea exactă este necunoscută.',true,
+        ${card('season','Sezonalitate istorică',fmt(fixedSeason)+' înregistrări naționale · 36 de intervale pe an, câte trei pe lună (1–10, 11–20 și 21–sfârșitul lunii).',true,
            '<label>Arie <select id="stat-season-county"><option value="">România</option>'+data.by_judet.slice().sort((a,b)=>a.JUDET_NAME.localeCompare(b.JUDET_NAME,'ro')).map(r=>'<option value="'+esc(r.JUDET_CODE)+'">'+esc(r.JUDET_NAME)+'</option>').join('')+'</select></label>')}
         ${card('hist','Distribuție FRP',fmt(fixedFRP)+' înregistrări istorice · clase de putere în MW, cu lățimi diferite.')}
-        ${card('confidence','Încrederea detecției',fmt(fixedConfidence)+' înregistrări istorice · conversia MODIS la clase VIIRS nu este documentată.')}
+        ${card('confidence','Încrederea detecției',fmt(fixedConfidence)+' înregistrări istorice · clasele VIIRS și intervalele MODIS sunt prezentate separat.')}
         ${tabCard('extremes','Primele 20 după FRP','Întreaga arhivă · FRP este puterea radiativă a unei detecții, nu suprafața arsă.')}
       </div>
     </details>`;
@@ -278,7 +278,7 @@ export function renderStats(container,ctx) {
     const lookup=new Map(raw.map(r=>[r.DECADE,r.count]));
     const units=Array.from({length:36},(_,i)=>i+1);
     const name=seasonArea.selectedOptions[0].textContent;
-    get('st-note-season').textContent=fmt(total(raw.map(r=>r.count)))+' înregistrări · 36 intervale originale de circa 10 zile. Delimitarea exactă este necunoscută.';
+    get('st-note-season').textContent=fmt(total(raw.map(r=>r.count)))+' înregistrări · 36 de intervale pe an, câte trei pe lună (1–10, 11–20 și 21–sfârșitul lunii).';
     bind('season','Sezonalitate · '+name,units,[[name,units.map(i=>lookup.get(i-1)??null)]],{fixed:true,highlight:true});
   };
   seasonArea.onchange=seasonChart;
@@ -286,7 +286,7 @@ export function renderStats(container,ctx) {
     if(!statArchive.open||charts.has('season')||!root.isConnected)return;
     seasonChart();
     bind('hist','Distribuție FRP (MW)',data.frp_hist.map(r=>r.bin),[['Frecvență',data.frp_hist.map(r=>r.count)]],{fixed:true,highlight:true});
-    bind('confidence','Încredere',data.conf_dist.map(r=>({l:'Scăzută',n:'Nominală',h:'Ridicată'})[r.conf]||r.conf),
+    bind('confidence','Încredere',data.conf_dist.map(r=>({l:'VIIRS scăzută',n:'VIIRS nominală',h:'VIIRS ridicată'})[r.conf]||r.conf),
       [['Frecvență',data.conf_dist.map(r=>r.count)]],{fixed:true,highlight:true});
     report('extremes','Top FRP · întreaga arhivă',['Rang','Data','FRP (MW)','Județ','Latitudine','Longitudine','Produs','Satelit','Temperatură de strălucire (K)','Moment'],
       data.top_frp.map((r,i)=>[i+1,r.ACQ_DATE,r.FRP,r.JUDET_NAME,String(r.LATITUDE),String(r.LONGITUDE),r.SOURCE,r.SATELLITE,r.BRIGHTNESS,r.DAYNIGHT]));
@@ -318,9 +318,9 @@ export function renderStats(container,ctx) {
       const suffix=statArchive.contains(el)?'arhiva'+(csv==='season'?'-'+(seasonArea.value||'RO'):'')
         :[csv==='annual'?modesSelect.value:null,area,source,interval,reference].filter(Boolean).join('-');
       const legacy=statArchive.contains(el);
-      const note=csv==='confidence'?'Conversie MODIS nedocumentată':csv==='season'?'Intervale aproximative':'';
+      const note=csv==='confidence'?'Clase VIIRS și scoruri MODIS separate':csv==='season'?'Trei intervale pe lună începând în zilele 1, 11 și 21':'';
       ctx.csv('analiza-'+csv+'-'+suffix,[...report.headers,'Serie','Precizări','Actualizare atlas UTC'],
-        report.rows.map(row=>[...row,legacy?'Arhivă istorică fixă':scope,note,data.kpis.last_update]));
+        report.rows.map(row=>[...row,legacy?'Întreaga arhivă':scope,note,data.kpis.last_update]));
     }
     if(png)ctx.saveChart(get('stat-'+png),report.title);
   };

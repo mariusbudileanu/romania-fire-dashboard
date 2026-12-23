@@ -223,7 +223,7 @@ function charts(){
  const s=state;
  $('filters').innerHTML=searchBar()+mini('multi','mouse-pointer-click','Selecție multiplă',multi?'active':'')+periodControls()+node('compare','columns-2','Compară')+node('reset','rotate-ccw','Resetează')+chips();
  const county=s.ujud&&!s.ids.length;
- statsCleanup=renderStats($('stats'),{state:county?{...s,layer:'choro',ids:[s.ujud]}:s,data:d,jt,season:SEASON,summary:result,summaryB:resultB,
+ statsCleanup=renderStats($('stats'),{state:county?{...s,layer:'choro',ids:[s.ujud]}:s,data:d,jt,season:jt.season,summary:result,summaryB:resultB,
  territories:county?countyList.filter(p=>p.id===s.ujud):territories,selectPeriod:setYears,
  setSource:source=>change({source,ids:[],ujud:''}),csv,saveChart,fmt,icon});
 }
@@ -302,7 +302,7 @@ function renderLive(){
  const points=ok?recent.points.filter(p=>p.date>=a&&p.date<=b&&(sensor==='ALL'||sensor===p.src)):[];
  livePoints=points.filter(p=>!p.unassigned);
  const n=livePoints.length,age=(Date.now()-Date.parse(recent?.generated))/36e5;
- const extra=valid?recent.points.filter(p=>p.date<startDate).length:0;
+
  const feeds=valid&&recent.feed_rows;
  const health=valid&&recent.health;
  const empty=feeds?sources.slice(0,4).filter(k=>feeds[k]===0&&(!health||health[k]?.state==='empty')):[];
@@ -327,7 +327,7 @@ function renderLive(){
  <label>Senzor${select('sensor',{ALL:'Toate produsele',...Object.fromEntries(sources.slice(0,4).map(s=>[s,s]))},sensor,'Senzor')}</label>
  <div class="pair">${node('recent','','Ultimele 5 zile')+node('dates','filter','Aplică','btn primary')}</div>
  <div class="kpis"><div><span>Observații atribuite</span><b id="lk-count">${ok?n:'—'}</b></div><div><span>FRP mediu · MW</span><b id="lk-frp-mean">${n?fmt(livePoints.reduce((x,p)=>x+p.frp,0)/n):'—'}</b></div></div>
- <p class="sub">${ok?points.length-n+' neatribuite excluse. '+extra+' puncte anterioare ferestrei omise. Zero indică absența punctelor eligibile din fișier. Punctele păstrate din importuri anterioare pot rămâne vizibile. ':''}Încredere în detaliile punctului, când există. ${recent?.unassigned_in_bbox!=null?recent.unassigned_in_bbox+" puncte neatribuite la ultimul import.":""} Atribuire aproximativă. Fără rol de avertizare.</p></section>
+ <p class="sub">${ok?'Zero indică absența punctelor eligibile în selecție. ':''}Încredere în detaliile punctului, când există. ${recent?.unassigned_in_bbox!=null?recent.unassigned_in_bbox+" puncte neatribuite în fereastra de cinci zile.":""} Atribuire aproximativă. Fără rol de avertizare.</p></section>
  <section id="live-list">${ok?livePoints.map((p,i)=>`<button class="live-row" data-a="point:${i}"><span>${esc(p.uat)} · ${esc(p.jud)}<small>${stamp(p.date)} · ${esc(p.src)}</small></span><b>${fmt(p.frp)} MW</b></button>`).join(''):rangeOk&&valid&&!months.length?"Fără context lunar disponibil":rangeOk&&valid?'Context lunar național · toate produsele'+months.map(m=>`<p>${m.date} · ${fmt(m.n)}</p>`).join(''):''}</section>`;
  $('legend').innerHTML='<b>FRP · MW</b><div class="ramp">'+['#138574','#2583c9','#edae23','#f0652f','#bf1728'].map(c=>`<i style="background:${c}"></i>`).join('')+'</div><div class="ticks"><span>≤ 2</span><span>≤ 5</span><span>≤ 15</span><span>≤ 50</span><span>&gt; 50</span></div>';
 }
@@ -403,11 +403,12 @@ async function action(key){
  case 'help':return show('Despre FireAtlas',`<p>Fiecare detecție este o anomalie termică din arhiva NASA FIRMS atribuită României. Același foc poate fi detectat repetat. Sursele pot fi și industriale. Numărul de observații nu măsoară incendii distincte, suprafețe arse sau durate.</p>
  <p><a href="sentinel.html">Copernicus Sentinel-3 · import local experimental ↗</a></p>
  <h3>Cum explorezi harta</h3><p>Apasă / pentru căutare. Folosește Shift + clic pentru mai multe teritorii de același tip sau alege două colțuri ale unui dreptunghi pentru a include centrele de încadrare. Apasă Esc pentru anulare. Selectează un an în cronologie sau compară două perioade.</p>
+ <h3>Acoperire · FireAtlas 2.2.0</h3><p>${fmt(d.coverage.standard)} detecții standard și ${fmt(d.coverage.preliminary)} preliminare. Pentru ${fmt(d.coverage.provisional_location)} observații, atribuirea teritorială este provizorie. NOAA-21 contribuie din martie 2023.</p>
  <h3>Indicatori și limite</h3><p>FRP este puterea radiativă a focului în MW. Densitatea este numărul de detecții la 100 km² pe interval, cu arii aproximative în EPSG:3035. Contururile de pe hartă sunt orientative. Atribuirea detecțiilor din apropierea limitelor poate fi incertă. Centrele grilei nu localizează detecțiile. Stratul termic estompează vizual valorile grilei și depinde de zoom.</p>
  <p>Liniuța marchează lipsa datelor. Pentru comparații în timp, selectează același produs în fila Analize. Introducerea VIIRS în 2012 modifică seria. Anul curent este parțial. Unele medii istorice sunt rotunjite. Totalurile lunare nu indică zilele exacte ale detecțiilor. Fluxul recent nu este un serviciu de avertizare.</p>
  <a href="https://github.com/mariusbudileanu/romania-fire-dashboard/blob/main/METHODOLOGY.md" target="_blank" rel="noopener">Metodologie și surse ↗</a>`);
  case 'cite':
-   return show('Citează FireAtlas',`<p><a href="https://doi.org/${zenodoDoi}" target="_blank" rel="noopener">DOI ${zenodoDoi} · Zenodo ↗</a></p>
+   return show('Citează FireAtlas',`<p>Atlas online · v2.2.0 · date la ${stamp(d.kpis.last_update)} UTC. Pentru rezultate, menționează data și selecția folosită.</p><p>Versiunea arhivată a programului · v2.1.1</p><p><a href="https://doi.org/${zenodoDoi}" target="_blank" rel="noopener">DOI ${zenodoDoi} · Zenodo ↗</a></p>
    <label>Referință bibliografică<textarea id="citation-text" class="citation-text" readonly rows="4">${esc(citation)}</textarea></label>
    ${node('copy-cite','copy','Copiază citarea','btn primary')}`);
  case 'copy-cite':

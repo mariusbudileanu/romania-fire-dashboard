@@ -12,6 +12,10 @@
 
 **Cum se interpretează o detecție.** Aceeași sursă poate apărea în mai mulți pixeli sau la trecerile succesive ale sateliților. Printre surse se pot afla și instalații industriale. Din aceste date nu se pot deduce numărul incendiilor distincte, suprafața arsă sau durata lor. Atlasul nu oferă avertizări de urgență.
 
+## Seria de observații · v2.2.0
+
+Harta, graficele și exporturile folosesc aceeași serie de detecții. Observațiile standard NOAA-21 sunt disponibile din martie 2023. Pentru lunile recente, datele preliminare sunt înlocuite cu cele standard pe măsură ce NASA le publică și se verifică acoperirea. Consultați [metodologia](METHODOLOGY.md) înainte de a compara ani cu senzori diferiți.
+
 ## Cum se explorează datele
 
 1. În **Hartă**, căutați un județ sau o unitate administrativ-teritorială (UAT). Pentru o localitate cu nume comun, verificați județul și codul SIRUTA. Selectați un an din cronologie ori alegeți un interval. Tasta `/` focalizează căutarea. Cu `Shift` și clic puteți selecta mai multe unități de același nivel.
@@ -22,6 +26,8 @@
 Pentru a cita o analiză, păstrați legătura selecției, data actualizării, revizia Git a datelor și exportul. Linkul redeschide filtrele pe datele disponibile la momentul accesării. O actualizare poate modifica rezultatele aceleiași interogări.
 
 ## Surse și citare
+
+Versiunea arhivată a programului are următoarea referință. Pentru analizele din atlasul online indicați separat versiunea 2.2.0, data accesării și revizia datelor.
 
 Budileanu, M. (2026). *FireAtlas România* (v2.1.1) [Software]. Zenodo. [10.5281/zenodo.25533771](https://doi.org/10.5281/zenodo.25533771)
 

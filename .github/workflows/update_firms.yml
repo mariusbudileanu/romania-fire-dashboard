@@ -1,10 +1,11 @@
 name: Update FIRMS Data
 
 on:
-  schedule:
-    - cron: '0 4,10,16,22 * * *'  # UTC
+  workflow_run:
+    workflows: ["Archive FIRMS observations"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
-    # Permite rulare manuală din GitHub UI (butonul "Run workflow")
 
 permissions:
   contents: write  # necesar pentru git push
@@ -18,7 +19,7 @@ concurrency:
 
 jobs:
   update:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -35,11 +36,18 @@ jobs:
         run: |
           pip install "shapely>=2.0,<3"
 
-      - name: Run update script
-        env:
-          FIRMS_API_KEY: ${{ secrets.FIRMS_API_KEY }}
-        run: python scripts/update_data.py
-      - run: python scripts/validate.py
+      - uses: actions/checkout@v4
+        with:
+          ref: firms-observations
+          path: storage
+          persist-credentials: false
+      - name: Publish active monthly products
+        run: |
+          stamp=$(git -C storage log -1 --format=%ct)
+          python scripts/publish_archive.py storage "$(date -u -d "@$stamp" +%FT%TZ)"
+          python scripts/validate.py
+          python tests/test_publication.py
+          python tests/series.py
       - name: Check for changes
         id: changes
         run: |

@@ -82,7 +82,7 @@ if (missing) {
 assert.equal(summary('choro', [], 2000, 2000, 'NOAA21').count, null);
 assert.equal(summary('choro', ['DJ'], first, last, 'SNPP').count, null);
 assert.equal(summary('choro', [], 2000, 2000).monthly[0], null);
-assert.equal(summary('choro', [], 2025, 2026).frp_sum, null);
+nearly(summary('choro', [], 2025, 2026).frp_sum, total(d.frp_year.filter(r=>[2025,2026].includes(r.year)).map(r=>r.frp_sum)));
 assert.equal(summary('choro', ['DJ'], 2012, 2017).monthly, null);
 assert.equal(summary('choro', ['DJ', 'GL'], first, last).monthly.reduce((x, y) => x + y),
   total(d.by_judet.filter(r => ['GL','DJ'].includes(r.JUDET_CODE)).map(r => r.count)));

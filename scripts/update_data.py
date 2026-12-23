@@ -179,15 +179,18 @@ def apply(d,jt,u,points):
             annual['frp_sum'] = round(annual.get('frp_sum',0)+frp,6)
             annual['frp_mean'] = round(annual['frp_sum']/(n+1),2)
         accumulate(month(MONTH=m),frp)
-        accumulate(jm(JUDET_CODE=cc,MONTH=m),frp,False)
+        accumulate(jm(JUDET_CODE=cc,MONTH=m),frp)
         accumulate(jy(JUDET_CODE=cc,YEAR=y,JUDET_NAME=names[cc]),frp)
         accumulate(grid(LAT_BIN=a,LON_BIN=b),frp)
-        accumulate(gy(YEAR=y,LAT2=a,LON2=b),frp,False)
+        accumulate(gy(YEAR=y,LAT2=a,LON2=b),frp)
         accumulate(ua(UAT_SIRUTA=sir,UAT_CC=cc,UAT_NAME=p['uat']),frp)
-        accumulate(uy(YEAR=y,UAT_SIRUTA=sir,UAT_CC=cc),frp,False)
+        accumulate(uy(YEAR=y,UAT_SIRUTA=sir,UAT_CC=cc),frp)
+        if len(d['top_frp']) >= 20 and frp <= d['top_frp'][-1]['FRP']:
+            continue
         d['top_frp'].append(dict(ACQ_DATE=p['date'],LATITUDE=p['lat'],LONGITUDE=p['lon'],
             FRP=frp,BRIGHTNESS=p['brightness'],SOURCE=p['src'],SATELLITE=p['sat'],
-            DAYNIGHT=p['dn'],JUDET_NAME=cc))
+            DAYNIGHT=p['dn'],JUDET_NAME=names[cc]))
+        d['top_frp'] = sorted(d['top_frp'],key=lambda r:-r['FRP'])[:20]
     d['top_frp'] = sorted(d['top_frp'],key=lambda r:-r['FRP'])[:20]
     rollup(d,jt,u)
 
@@ -283,4 +286,4 @@ def update(now, download=fetch):
 
 
 if __name__ == '__main__':
-    update(datetime.now(timezone.utc))
+    raise SystemExit('Use publish_archive.py with the FIRMS archive')

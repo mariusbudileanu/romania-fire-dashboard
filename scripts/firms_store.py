@@ -239,6 +239,10 @@ def main():
                         errors.append(p+' '+m+' SP '+type(exc).__name__)
         except Exception as exc:
             errors.append('metadata '+type(exc).__name__)
+    if not errors and not opt.check and not opt.seed:
+        checked = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        for info in store.state.values():
+            info['checked_utc'] = checked
     store.save()
     for p,s in store.state.items():
         print(p,s['through'],sum(v[v['active']]['rows'] for v in s['months'].values()))

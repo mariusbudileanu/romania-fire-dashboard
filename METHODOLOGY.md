@@ -4,18 +4,20 @@
 
 ## Surse și acoperire
 
-Datele provin din arhiva agregată atribuită României și din actualizările [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/). NRT înseamnă *near real-time*, adică date preliminare publicate cu întârziere și supuse revizuirii. Anii din tabel indică prima valoare pozitivă din arhivă, fără a stabili începutul misiunii sau al unei acoperiri continue.
+Atlasul reunește observațiile [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) înregistrate din noiembrie 2000. Pentru fiecare produs și lună folosim o singură serie. Datele standard (SP) înlocuiesc integral datele preliminare (NRT) după verificarea lunii. Înregistrările NRT pot fi revizuite. Anul din tabel indică prima detecție disponibilă în atlas. Acoperirea satelitară poate fi discontinuă.
 
-| Produs cerut la actualizare | Platformă | Rezoluție nominală | Prima valoare pozitivă |
+| Produs | Platformă | Rezoluție nominală | Prima valoare pozitivă |
 |---|---|---:|---:|
-| MODIS_NRT | Terra și Aqua | 1 km | 2000 |
-| VIIRS_SNPP_NRT | Suomi NPP | 375 m | 2012 |
-| VIIRS_NOAA20_NRT | NOAA-20 | 375 m | 2018 |
-| VIIRS_NOAA21_NRT | NOAA-21 | 375 m | 2024 |
+| MODIS | Terra și Aqua | 1 km | 2000 |
+| VIIRS_SNPP | Suomi NPP | 375 m | 2012 |
+| VIIRS_NOAA20 | NOAA-20 | 375 m | 2018 |
+| VIIRS_NOAA21 | NOAA-21 | 375 m | 2023 |
 
 Metadatele [MODIS](https://github.com/nasa-gibs/worldview/blob/82bf1403b383807e824252983a0c0d67c242f578/config/default/common/config/metadata/layers/modis/combined/MODIS_Combined_Thermal_Anomalies_All.md) și [VIIRS](https://github.com/nasa-gibs/worldview/tree/82bf1403b383807e824252983a0c0d67c242f578/config/default/common/config/metadata/layers/viirs) descriu produsele. Produsele și criteriile de selecție au variat în timp. Seriile agregate din atlas pot diferi de rezultatele obținute printr-o nouă extragere din arhiva NASA.
 
-În versiunea de referință `scientific-v1.0.0`, totalul de 458.518 înregistrări se regăsește în agregările naționale, administrative și pe grilă. Arhiva respectivă începe în noiembrie 2000 și ajunge până la 15 decembrie 2026, cu 306 luni reprezentate din cele 324 ale anilor atinși. Valorile se pot schimba la actualizări. Pentru 2026, numerele județene au fost reconstruite din agregatele locale, iar grila anuală prin scăderea anilor anteriori din cumulul pe celule. Nu s-au dedus observații individuale din agregate.
+Pentru 2000–2025, seria de referință folosește exporturile naționale standard. Din ianuarie 2026, datele provin din [arhiva lunară](FIRMS_ARCHIVE.md) extrasă pentru un dreptunghi în jurul României. Schimbarea selecției geografice poate afecta comparațiile între ani, în special în apropierea frontierei.
+
+Toate agregările folosesc data de achiziție UTC. NOAA-21 contribuie din martie 2023. O lună fără rânduri rămâne necompletată. Schimbările de acoperire pot modifica totalurile chiar dacă activitatea la sol rămâne aceeași.
 
 ## Ce se poate filtra
 
@@ -35,12 +37,12 @@ Anul de început și cel de sfârșit sunt incluse. Dimensiunile produs, zi/noap
 
 - **Număr și pondere nocturnă.** Totalul național însumează frecvențele anuale pe produse. Procentul nocturn este `100 × N / (D + N)`, cu marcajele zi/noapte ale produsului. La selecție multiplă, codurile distincte se însumează la același nivel administrativ.
 - **Maxime.** Anul cu maxim este primul cu cel mai mare număr pozitiv de detecții. Luna cu maxim folosește totalurile cumulate după numărul lunii în perioada disponibilă. Numărul de luni reprezentate poate diferi de la un an la altul.
-- **FRP** (*fire radiative power*) este puterea radiativă estimată în megawați (MW). Maximul se ia din maximele disponibile pentru toate rândurile folosite. Media este suma puterilor împărțită la numărul de detecții. Suma FRP descrie eșantionul și nu măsoară energia eliberată. Pentru întreaga țară și toată arhiva se folosesc totalurile județene rezultate din UAT. În versiunea de referință, sumele agregate pe UAT și grilă diferă cu 4,1 MW. Se păstrează valorile fiecărui tabel.
-- **Precizia FRP.** Harta păstrează mediile publicate la nivelul rândului, inclusiv rotunjirile istorice. O medie individuală poate fi disponibilă fără sumă. Nu se deduc sume precise sau maxime din medii rotunjite. Media națională anuală pentru 2026 lipsește. Când un indicator nu este disponibil pentru toate rândurile de pe hartă, harta revine la numărul de detecții. Verificați legenda după schimbarea intervalului.
+- **FRP** (*fire radiative power*) este puterea radiativă estimată în megawați (MW). Maximul se ia din maximele disponibile pentru toate rândurile folosite. Media este suma puterilor împărțită la numărul de detecții. Suma FRP descrie eșantionul și nu măsoară energia eliberată. Pentru întreaga țară și toată arhiva se folosesc totalurile județene rezultate din UAT.
+- **Precizia FRP.** Sumele și maximele se calculează din observațiile individuale. Mediile pe rând se rotunjesc la două zecimale. Pentru intervale și grupuri de teritorii, media ponderată folosește suma FRP și efectivul, evitând media mediilor rotunjite.
 - **Cumul și medie mobilă.** Cumulul adună valorile cunoscute de la începutul intervalului, păstrând golurile la anii lipsă. Media mobilă cere trei ani consecutivi cu date din interval, inclusiv anul curent. Anii parțiali o pot influența.
 - **Tendință.** Panta regresiei liniare este `Σ[(an − media anilor) × număr] / Σ[(an − media anilor)²]`, în detecții pe an, pentru cel puțin doi ani cu date. Include anii parțiali și nu corectează schimbările de senzori. Interpretarea este descriptivă.
 - **Matrice lună × an.** Intensitatea culorii crește proporțional cu rădăcina pătrată a raportului dintre numărul din lună și maximul din interval. Tabelul păstrează valorile numerice.
-- **Serii istorice fixe.** Sezonalitatea folosește 36 de intervale originale de circa zece zile. Delimitarea exactă și tratarea anilor bisecți sunt necunoscute. Distribuțiile FRP și de încredere au efective istorice proprii. Clasele FRP au lățimi diferite și arată frecvențe. Conversia încrederii MODIS la clase VIIRS nu este documentată. Din aceste distribuții nu se pot recupera exact cuantilele individuale. Tabelul celor mai mari 20 de valori FRP privește întreaga arhivă actualizată.
+- **Distribuții pentru întreaga arhivă.** Sezonalitatea grupează fiecare lună în zilele 1–10, 11–20 și 21–ultima zi, inclusiv 29 februarie în anii bisecți. Clasele FRP au lățimi diferite și includ pragul inferior. Graficul de încredere separă clasele VIIRS de scorurile MODIS grupate în intervalele 0–29, 30–79 și 80–100. Înălțimea barelor reprezintă frecvența. Tabelul maximelor afișează 20 de observații individuale.
 
 ### Comparații între perioade
 
@@ -61,9 +63,9 @@ Cele 42 de unități de nivel județean includ municipiul București. Geometriil
 
 ## Fluxul recent
 
-[API-ul FIRMS](https://firms.modaps.eosdis.nasa.gov/api/area/) este interogat pentru cele patru produse într-o fereastră de cinci zile UTC, în dreptunghiul 20,25–29,72° E și 43,61–48,27° N. Ultima zi este parțială. Marcajul de vechime apare la peste 12 ore de la generare. El depinde de ceasul dispozitivului și nu certifică starea serviciului NASA. În afara acestei ferestre, graficele lunare ale atlasului nu permit identificarea detecțiilor individuale.
+[API-ul FIRMS](https://firms.modaps.eosdis.nasa.gov/api/area/) acoperă dreptunghiul 20–30° E și 43,5–48,5° N. Fila afișează ultimele cinci zile UTC ale arhivei. Ziua curentă este parțială. Marcajul de vechime apare la peste 12 ore de la actualizare și depinde de ceasul dispozitivului.
 
-Fiecare produs FIRMS are o stare de disponibilitate proprie. Dacă o sursă este indisponibilă sau răspunsul conține date nevalide, panoul poate afișa o actualizare parțială. Dacă toate sursele sunt indisponibile sau fără observații, rămân afișate ultimele date disponibile. Consultați data și ora UTC înainte de a interpreta rezultatele.
+Fiecare produs are o stare de disponibilitate proprie. Dacă o verificare eșuează, rămâne vizibilă ultima versiune publicată. Consultați data și ora UTC înainte de a interpreta rezultatele.
 
 În secțiunea „Starea surselor FIRMS”, numărul de observații primite pentru fiecare produs include și punctele care nu îndeplinesc criteriile de atribuire teritorială. După o întrerupere, unele observații pot apărea cu întârziere.
 
@@ -73,9 +75,9 @@ Pentru comparații temporale, selectați același produs și perioade cu acoperi
 
 Poziția unui pixel din apropierea unei limite administrative poate fi incertă. La scara hărții, contururile au rol orientativ.
 
-Pentru detecțiile recente, centrul pixelului trebuie să se afle în interiorul unei singure unități administrativ-teritoriale. Punctele aflate pe o limită, în afara teritoriului sau cu atribuire ambiguă sunt excluse din totalurile locale. În seriile istorice, criteriile de atribuire au variat. Diferențele dintre unitățile vecine se interpretează cu prudență.
+Centrul pixelului trebuie să se afle în interiorul unei singure unități administrativ-teritoriale. Punctele aflate pe o limită, în afara teritoriului sau cu atribuire ambiguă sunt excluse. Pozițiile noi sunt atribuite provizoriu pe baza contururilor de afișare până la verificarea cu limitele de referință. Diferențele dintre unitățile vecine se interpretează cu prudență.
 
-Pentru identificarea observațiilor repetate se folosesc data, ora, poziția, produsul și platforma satelitară. O corecție a coordonatelor poate face ca aceeași observație să apară de două ori.
+Cheia observației include momentul UTC la minut, satelitul și coordonatele la precizia disponibilă. În arhiva standard istorică, înregistrările cu aceeași cheie și valori radiometrice contradictorii sunt izolate. O modificare a coordonatelor în fluxul preliminar poate schimba cheia. Reprocesarea lunară standard poate modifica atât totalurile, cât și atribuirile.
 
 Încrederea se citește în convenția produsului atunci când este disponibilă. Importul nu aplică un prag comun de încredere. În fereastra selectată, numărul și media FRP folosesc doar punctele atribuite care trec filtrul de produs. Simbolurile recente codifică FRP cu praguri de 2, 5, 15 și 50 MW și raza în pixeli `min(18, 4 + 1,2 × √FRP)`. Zero înseamnă că fișierul disponibil nu conține puncte eligibile pentru filtrele alese. Un fișier lipsă, neactualizat sau invalid nu poate confirma absența detecțiilor.
 

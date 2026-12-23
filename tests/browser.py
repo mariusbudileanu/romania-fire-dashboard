@@ -288,7 +288,7 @@ def check_navigation():
     p.evaluate('void mapsForTest[0].panBy([10,10],{animate:false})')
     click('fit')
     visit('?layer=uat&tmode=year&y=2000&metric=frp_sum')
-    check(query('metric'), 'count')
+    check(query('metric'), 'frp_sum')
     check(p.evaluate("mapLayers().uat.filter(l=>l.options.fillColor!=='#949ca6').length"),
           sum(r['YEAR'] == 2000 for r in u['uat_year']))
     visit('?layer=choro')
