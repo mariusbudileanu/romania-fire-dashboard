@@ -1,6 +1,6 @@
 {
   "MODIS": {
-    "checked_utc": "2026-12-23T21:25:56Z",
+    "checked_utc": "2026-12-24T02:51:08Z",
     "months": {
       "2026-01": {
         "NRT": {
@@ -150,10 +150,10 @@
       }
     },
     "sp_available": "2026-10-31",
-    "through": "2026-12-23"
+    "through": "2026-12-24"
   },
   "VIIRS_NOAA20": {
-    "checked_utc": "2026-12-23T21:25:56Z",
+    "checked_utc": "2026-12-24T02:51:08Z",
     "months": {
       "2026-01": {
         "NRT": {
@@ -298,10 +298,10 @@
       }
     },
     "sp_available": "2026-09-30",
-    "through": "2026-12-23"
+    "through": "2026-12-24"
   },
   "VIIRS_NOAA21": {
-    "checked_utc": "2026-12-23T21:25:56Z",
+    "checked_utc": "2026-12-24T02:51:08Z",
     "months": {
       "2026-01": {
         "NRT": {
@@ -439,17 +439,17 @@
       "2026-12": {
         "NRT": {
           "file": "NRT/VIIRS_NOAA21/2026-12.csv",
-          "rows": 63,
-          "sha256": "8f94f2a9f3b941ca675d94008f6d835326ea763c3798eaf3f68b4c1e67678d60"
+          "rows": 64,
+          "sha256": "32a0520992de5def7a61db9efa2283626a48ca1a9a30940b3fee914597120bf6"
         },
         "active": "NRT"
       }
     },
     "sp_available": "2026-09-30",
-    "through": "2026-12-23"
+    "through": "2026-12-24"
   },
   "VIIRS_SNPP": {
-    "checked_utc": "2026-12-23T21:25:56Z",
+    "checked_utc": "2026-12-24T02:51:08Z",
     "months": {
       "2026-01": {
         "NRT": {
@@ -594,6 +594,6 @@
       }
     },
     "sp_available": "2026-09-30",
-    "through": "2026-12-23"
+    "through": "2026-12-24"
   }
 }
