@@ -1,0 +1,35 @@
+#header a{text-decoration:none}a.brand,.header-end a{color:inherit}
+#lab{max-width:1510px;margin:auto;padding:26px clamp(12px,2.4vw,36px) 48px}
+.bar23,.buttons,.inline,.key,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar23{justify-content:space-between}
+.eyebrow,.note,.key,#status,#ranklabel,.hint,.buttons,label,#method p{color:var(--muted);font-size:13px}
+.eyebrow{text-transform:uppercase;letter-spacing:1.6px;font-size:11px;color:var(--accent);font-weight:750;margin-bottom:4px}
+.block{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px;min-width:0}
+.controls{align-items:flex-end;gap:14px}.controls label{flex:1;min-width:96px;font-weight:580}.controls label:nth-child(n+3){flex:1.6;min-width:140px}
+#lab select{padding:7px 10px;background:var(--panel);border-radius:8px;color:var(--text);border:1px solid var(--line);min-height:38px;font-size:14px;max-width:100%}
+.controls select{display:block;width:100%;margin-top:5px}
+.columns,.totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.totals{grid-template-columns:repeat(4,1fr)}
+.totals span{font-size:13px;color:var(--muted);padding-left:12px;border-left:3px solid var(--line)}
+.totals span:first-child{border-color:var(--orange)}.totals b{font-size:24px;color:var(--text);display:block}
+.note{margin:8px 0 16px}
+#months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px}
+.month{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;align-content:start;text-align:center;font-size:10px}
+.month b{grid-column:1/-1;text-align:left;font-size:12px;margin:0 0 3px}.month span{color:var(--muted)}
+.month button{height:19px;border-radius:4px;font-size:11px;line-height:1;background:var(--bg);color:var(--muted)}
+.month button:disabled{opacity:.42;cursor:default}
+.month button[aria-pressed=true],.month button:enabled:hover{outline:2px solid var(--blue);outline-offset:1px}
+#gridmap{height:clamp(460px,48vw,680px);border-radius:10px;background:#dce7ec;isolation:isolate}
+#gridmap .leaflet-tooltip{font:13px 'Inter Variable',sans-serif}
+.key{margin:14px 0;gap:8px 12px;font-size:12px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid #0001}
+.hint{background:var(--bg);padding:11px 12px;border-radius:9px;color:var(--text);min-height:56px}
+.buttons{margin-top:12px}.buttons button:disabled{opacity:.5;cursor:default}
+.scroll{overflow:auto}#lab table{width:100%;font-size:13px;white-space:nowrap;border-collapse:collapse;margin:12px 0}
+#lab th,#lab td{text-align:right;border-bottom:1px solid var(--line);padding:9px}#lab th:first-child,#lab td:first-child{text-align:left}
+#lab td button{font-weight:660;color:var(--accent)}#lab tr.active{background:var(--soft)}
+#method p{margin:9px 0 0;line-height:1.65}
+@media(min-width:1051px){.columns>.block{display:flex;flex-direction:column}#gridmap{flex:1;min-height:620px}}
+@media(max-width:1050px){.columns{display:block}.month button{height:25px}#months{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:760px){#months{grid-template-columns:repeat(3,1fr)}.totals{grid-template-columns:1fr 1fr}.block{padding:12px}.month button{height:22px}.controls{gap:9px}}
+@media(max-width:580px){#months{grid-template-columns:repeat(2,1fr);gap:13px 10px}.controls label,.controls label:nth-child(n+3){min-width:42%}#gridmap{height:360px}.header-end .btn{width:auto;padding:0 6px;font-size:12px}#header .brand img{width:23px}#header .brand{font-size:17px;gap:5px}.totals b{font-size:20px}}
+#lab .bar23 select{width:auto}#lab .controls select{width:100%}

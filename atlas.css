@@ -270,3 +270,9 @@ select,input:not([type=checkbox],[type=search]){width:100%;min-width:0;backgroun
 .citation-text{width:100%;margin:6px 0 12px;padding:8px;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;resize:vertical}
 .header-end .citation-btn{width:auto;padding-inline:8px;margin-left:0}
 .header-end .citation-btn span{display:inline}
+
+#header a.navlink{text-decoration:none}
+@media(min-width:871px) and (max-width:1390px){#header .stamp{display:none}#header nav{gap:2px}#header{gap:12px}}
+@media(min-width:871px) and (max-width:1110px){#header nav .icon,#header .brand i{display:none}#header .navlink{padding-inline:6px}}
+@media(max-width:540px){#header nav .icon{display:none}#header nav{gap:3px}}
+@media(max-width:360px){#header .navlink{font-size:11px}}

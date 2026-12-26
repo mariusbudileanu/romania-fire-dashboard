@@ -40,3 +40,8 @@ include:
   - "topojson-client-LICENSE.tx[t]"
   - "uat_stats.jso[n]"
   - "vendo[r]"
+  - "calendar.htm[l]"
+  - "calendar.mj[s]"
+  - "persistence.mj[s]"
+  - "calendar.cs[s]"
+  - "daily.jso[n]"

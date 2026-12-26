@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar și persistență · FireAtlas România</title>
+<link rel="icon" href="flame.svg">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="atlas.css">
+<link rel="stylesheet" href="calendar.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('atlas-theme')||'light'}catch{}</script>
+</head>
+<body>
+<header id="header">
+<a class="brand" href="./"><img src="flame.svg" width="32" height="38" alt=""><span>Fire<span>Atlas</span></span><i>România</i></a>
+<nav aria-label="Secțiuni"><a class="navlink" href="./?tab=map">Hartă</a><a class="navlink" href="./?tab=charts">Analize</a><a class="navlink" aria-current="page" href="calendar.html">Calendar</a><a class="navlink" href="./?tab=live">Detecții recente</a></nav>
+<div class="header-end"><button class="btn" id="theme">Temă</button><a class="btn" href="#method">Metodologie</a></div>
+</header>
+<main id="lab">
+<div class="bar23"><div><p class="eyebrow">NASA FIRMS · România</p><h1>Calendar și persistență</h1></div><p id="status" role="status">Se încarcă observațiile…</p></div>
+<div id="tool" hidden>
+<section class="controls block" aria-label="Filtre">
+<label>De la<select id="first"></select></label><label>Până la<select id="last"></select></label>
+<label>Teritoriu<select id="county"><option value="">România</option></select></label>
+<label>Produs<select id="product"><option value="">Toate produsele</option></select></label>
+<label>Ora de referință<select id="zone"><option value="UTC">UTC</option><option value="Europe/Bucharest">Ora României</option></select></label>
+<button class="btn" id="reset">Resetează</button>
+</section>
+<section class="block totals" id="totals" aria-live="polite"></section>
+<div class="columns">
+<section class="block">
+<div class="bar23"><h2>Calendar zilnic</h2><label class="inline">An <select id="year"></select></label></div>
+<div class="note" id="scope"></div>
+<div id="months"></div>
+<div id="daykey" class="key"></div>
+<div id="daynote" class="hint" aria-live="polite"></div>
+<div class="buttons"><button id="clearDay" class="btn" hidden>Toată perioada</button><button class="btn" id="daysCSV">CSV zilnic</button></div>
+</section>
+<section class="block">
+<div class="bar23"><h2>Grilă de 5 × 5 km</h2>
+<select id="metric" aria-label="Indicator cartografic"><option value="days">Zile cu detecții</option><option value="years">Ani cu detecții</option><option value="streak">Zile consecutive · maxim</option><option value="count">Detecții</option></select></div>
+<div class="note" id="period"></div>
+<div id="gridmap" aria-label="Harta celulelor cu detecții"></div>
+<div id="gridkey" class="key"></div>
+<div id="details" class="hint" aria-live="polite"></div>
+<div class="buttons"><button id="clearCell" class="btn" hidden>Toate celulele</button><button id="gridCSV" class="btn">CSV grilă</button><button id="geojson" class="btn">GeoJSON</button></div>
+</section>
+</div>
+<section class="block">
+<div class="bar23"><h2>Celule cu detecții</h2><span id="ranklabel"></span></div>
+<div class="scroll"><table><thead><tr><th>Celulă</th><th>Detecții</th><th>Zile distincte</th><th>Ani distincți</th><th>Serie maximă (zile)</th><th>Prima zi</th><th>Ultima zi</th></tr></thead><tbody id="rank"></tbody></table></div>
+<div class="buttons"><button id="prev" class="btn">Înapoi</button><span id="page"></span><button id="next" class="btn">Înainte</button></div>
+</section>
+</div>
+<section class="block" id="method">
+<h2>Cum se citesc rezultatele</h2>
+<p>O zi activă are cel puțin o detecție termică. Mai multe observații în aceeași zi contribuie o singură dată la persistența celulei. Seria maximă numără zile calendaristice consecutive cu detecții. O zi fără înregistrări întrerupe seria. Acoperirea satelitară poate fi incompletă.</p>
+<p>Selectează o zi pentru a vedea harta acelei zile. Selectează o celulă pe hartă sau în tabel pentru calendarul ei. Anul din calendar schimbă doar anul afișat. CSV-ul zilnic acoperă întregul interval pentru celula aleasă sau pentru teritoriu. Exporturile grilei includ toate celulele active din harta filtrată.</p>
+<p>Grila europeană ETRS89-LAEA (EPSG:3035) are celule de 25 km². La limite, pătratul este afișat integral, iar detecțiile sunt filtrate după județul centrului pixelului. Persistența poate reflecta și surse industriale. Din aceste date nu se poate determina durata unui incendiu. Produsele disponibile variază în timp.</p>
+<p>Ziua curentă și prima zi a arhivei pot fi parțiale. Ora României include trecerile la ora de vară. Datele recente pot fi revizuite. <a href="https://github.com/mariusbudileanu/romania-fire-dashboard/blob/main/METHODOLOGY.md">Metodologie și surse ↗</a></p>
+</section>
+</main>
+<script src="vendor/leaflet.js"></script><script src="geography.js"></script>
+<script type="module" src="calendar.mjs"></script>
+</body></html>

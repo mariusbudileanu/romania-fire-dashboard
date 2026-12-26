@@ -170,6 +170,8 @@ def build(storage,stamp):
     recent=dict(points=sorted(live,key=lambda p:(p['date'],p['time']),reverse=True),generated=stamp,
                 count=len(live),days_covered=5,feed_rows=feeds,health=health,
                 exclusions=dict(unassigned=excluded),unassigned_in_bbox=excluded,revision_candidates=[])
+    from daily import publish
+    publish(pts,d,stamp)
     save(d,j,u,recent)
     print(d['coverage'],len(live))
 

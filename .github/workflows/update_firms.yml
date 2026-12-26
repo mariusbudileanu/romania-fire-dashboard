@@ -34,7 +34,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install "shapely>=2.0,<3"
+          pip install "shapely>=2.0,<3" "pyproj>=3.6,<4"
 
       - uses: actions/checkout@v4
         with:
@@ -48,10 +48,12 @@ jobs:
           python scripts/validate.py
           python tests/test_publication.py
           python tests/series.py
+          python tests/daily.py
+          node tests/persistence.mjs
       - name: Check for changes
         id: changes
         run: |
-          git diff --quiet fires_data.json fires_data.js judete_timeseries.json judete_timeseries.js recent_fires.js uat_stats.json \
+          git diff --quiet fires_data.json fires_data.js judete_timeseries.json judete_timeseries.js recent_fires.js uat_stats.json daily.json \
             && echo "changed=false" >> $GITHUB_OUTPUT \
             || echo "changed=true"  >> $GITHUB_OUTPUT
       - name: Commit and push if changed
@@ -59,6 +61,6 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add fires_data.json fires_data.js judete_timeseries.json judete_timeseries.js recent_fires.js uat_stats.json
+          git add fires_data.json fires_data.js judete_timeseries.json judete_timeseries.js recent_fires.js uat_stats.json daily.json
           git commit -m "Auto-update FIRMS data $(date +'%Y-%m-%d')"
           git push origin HEAD:main

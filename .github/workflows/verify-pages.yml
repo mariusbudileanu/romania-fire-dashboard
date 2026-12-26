@@ -22,4 +22,6 @@ jobs:
       - name: Test public filters, layers and exports
         env:
           BASE_URL: https://mariusbudileanu.github.io/romania-fire-dashboard/
-        run: python tests/browser.py
+        run: |
+          python tests/browser.py
+          python tests/calendar_browser.py
