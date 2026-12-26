@@ -19,3 +19,27 @@ assert.equal(run({product:1}).total,6);
 assert.equal(run({first:b+2}).grid.size,0);
 assert.equal(run().grid.get(1).start,a);
 assert.equal(run().grid.get(1).end,a+2);
+
+import {trend,adjust,accepts,analyze} from '../research.mjs';
+assert.equal(accepts(28,'exclude'),false);
+assert.equal(accepts(20,'exclude'),true);
+assert.equal(accepts(23,'2','D'),true);
+assert.equal(accepts(28,'2','D'),false);
+assert.deepEqual(trend([2001,2004,2005],[4,4,4]),{slope:0,s:0,p:1});
+assert.equal(trend([2001,2004,2005],[9,3,1]).slope,-2);
+assert.deepEqual(adjust([{p:.9},{p:.01},{p:.015}]).map(v=>v.q),[.0225,.0225,.9]);
+const sample=[];
+for(let y=2013;y<=2026;y++){
+  for(let m=1;m<=12;m++){
+    if(y===2015&&m===5)continue;
+    const t=ordinal(y+'-'+String(m).padStart(2,'0')+'-01')*2;
+    sample.push([t,100,1,1,21],[t,100,5,3,28],[t,100,5,9,31]);
+  }
+}
+const study=analyze(sample,2,'exclude',0,1);
+assert.equal(study.years.length,12);
+assert.equal(study.sources.length,0);
+assert.equal(study.profiles[0].series[59].support,3);
+assert.equal(study.profiles[1].monthly[0],0);
+assert.equal(study.trends[0].q,1);
+assert.equal(study.trends[0].counts[0],12);

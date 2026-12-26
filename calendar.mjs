@@ -1,3 +1,4 @@
+import {accepts,analyze} from './research.mjs';
 import {csv} from './exports.mjs';
 import {cellId,corners,ordinal,iso,summarize} from './persistence.mjs';
 const $=id=>document.getElementById(id);
@@ -24,7 +25,7 @@ async function start(){
   const response=await fetch('daily.json');
   if(!response.ok)throw Error('HTTP '+response.status);
   const a=await response.json();
-  if(a.rows.reduce((s,r)=>s+r[3],0)!==a.total)throw Error('Date incomplete');
+  if(!a.platforms||a.rows.reduce((s,r)=>s+r[3],0)!==a.total)throw Error('Date incomplete');
   $('tool').hidden=false;
   $('status').textContent='Actualizat la '+date(ordinal(a.utc.slice(0,10)))+' · '+a.utc.slice(11,16)+' UTC';
   const endYear=+a.local.slice(0,4);
@@ -33,11 +34,16 @@ async function start(){
   const counties=JGJ.features.map(f=>f.properties).sort((a,b)=>a.jud_name.localeCompare(b.jud_name,'ro'));
   for(const c of counties)$('county').add(new Option(c.jud_name,c.code));
   for(const [i,p] of a.products.entries())$('product').add(new Option(['MODIS','VIIRS Suomi NPP','VIIRS NOAA-20','VIIRS NOAA-21'][i],p));
-  const controls=['first','last','county','product','zone','year','metric'];
+  const controls=['first','last','county','product','zone','year','metric','source','light'];
   const query=new URLSearchParams(location.search);
   $('year').value=$('last').value=endYear;
   for(const id of controls)if([...$(id).options].some(o=>o.value===query.get(id)))$(id).value=query.get(id);
   if(+display('first')>+display('last'))$('first').value=display('last');
+  let rows=a.rows;
+  function subset(){
+    rows=a.rows.filter(r=>accepts(r[4],display('source'),display('light')));
+  }
+  subset();
   let day=null,cell=null,summary,filtered,rank=[],page=0,polygons=new Map();
   const map=L.map('gridmap',{preferCanvas:true,zoomSnap:.25,minZoom:5,maxZoom:13,scrollWheelZoom:false,attributionControl:false});
   L.control.attribution({prefix:false}).addTo(map).addAttribution('NASA FIRMS · geo-spatial.org · Leaflet');
@@ -110,7 +116,7 @@ async function start(){
   }
   function choose(id,zoom=false){
     cell=id===cell?null:id;
-    filtered=params();summary=summarize(a.rows,filtered);
+    filtered=params();summary=summarize(rows,filtered);
     if(zoom&&cell)map.fitBounds(polygons.get(cell).getBounds(),{maxZoom:9});
     highlight();calendar();updateUrl();
   }
@@ -123,7 +129,7 @@ async function start(){
     const year=Math.max(+display('first'),Math.min(+display('year'),+display('last')));
     $('year').value=year;
     for(const o of $('year').options)o.disabled=+o.value<+display('first')||+o.value>+display('last');
-    filtered=params();summary=summarize(a.rows,filtered);
+    filtered=params();summary=summarize(rows,filtered);
     const metric=day===null?display('metric'):'count';
     const cuts=metric==='count'?[2,5,10,25,100]:metric==='days'?[2,4,8,16,32]:[2,3,5,10,15];
     rank=[...summary.grid.values()].sort((x,y)=>y[metric]-x[metric]||y.count-x.count||x.id-y.id);
@@ -152,17 +158,18 @@ async function start(){
   $('clearCell').onclick=()=>choose(null);
   $('clearDay').onclick=()=>{day=null;render()};
   for(const id of controls)$(id).onchange=()=>{
+    if(id==='source'||id==='light')subset();
     if(id==='first'&&+display(id)>+display('last'))$('last').value=display(id);
     if(id==='last'&&+display(id)<+display('first'))$('first').value=display(id);
     if(id==='year'&&day===null){calendar();updateUrl();return}
     if(id!=='metric')day=null;
-    if(['first','last','county','product'].includes(id))cell=null;
+    if(['first','last','county','product','source','light'].includes(id))cell=null;
     render(id==='county');
   };
   $('reset').onclick=()=>location.assign('calendar.html');
   function metadata(){
     return {from:day===null?iso(filtered.first):iso(day),to:day===null?iso(filtered.last):iso(day),zone:display('zone'),
-      county:display('county')||'RO',product:display('product')||'ALL',updated_utc:a.utc};
+      county:display('county')||'RO',product:display('product')||'ALL',source:display("source")||"ALL",light:display("light")||"ALL",updated_utc:a.utc};
   }
   function props(r){
     return {cell:cellId(r.id),west_m_3035:Math.floor(r.id/1000)*5000,south_m_3035:r.id%1000*5000,
@@ -177,13 +184,129 @@ async function start(){
   };
   $('daysCSV').onclick=()=>{
     const {zone,county,product}=metadata(),rows=[];
-    for(let i=filtered.first;i<=filtered.last;i++)rows.push([iso(i),summary.calendar.get(i)??null,zone,county,product,cell?cellId(cell):'',a.utc]);
-    csv('calendar',['date','detections','zone','county','product','cell','updated_utc'],rows);
+    for(let i=filtered.first;i<=filtered.last;i++)rows.push([iso(i),summary.calendar.get(i)??null,zone,county,product,cell?cellId(cell):'',metadata().source,metadata().light,a.utc]);
+    csv('calendar',['date','detections','zone','county','product','cell','source','light','updated_utc'],rows);
   };
   const t=ordinal(query.get('day'));
   if(t>=params().first&&t<=params().last&&iso(t)===query.get('day')){day=t;$('year').value=iso(t).slice(0,4)}
   const candidate=+query.get('cell');
   if(a.rows.some(r=>r[1]===candidate))cell=candidate;
   render(true);
+  setupStudy(a,query,()=>{map.invalidateSize();fit();updateUrl()});
 }
 start().catch(e=>{console.error(e);$('tool').hidden=true;$('status').textContent='Calendarul nu a putut fi încărcat. Reîncarcă pagina.'});
+
+function setupStudy(a,query,restore){
+  const ids=['sat','area','versus','kind'];
+  const num=v=>v==null?'—':v.toLocaleString('ro-RO',{maximumFractionDigits:2});
+  const short=m=>months[m].slice(0,3);
+  const peaks=(values,op=Math.max)=>Math.max(...values)?values.flatMap((v,i)=>v===op(...values)?[short(i)]:[]).join(', '):'—';
+  const recurring=r=>r.days>=30&&r.years>=3;
+  for(const id of ['area','versus'])$(id).innerHTML=$('county').innerHTML;
+  $('versus').value='GL';
+  $('kind').innerHTML=$('source').innerHTML;
+  $('kind').querySelector('[value="-1"]').remove();
+  $('kind').value='exclude';
+  for(const id of ids)if([...$(id).options].some(o=>o.value===query.get(id)))$(id).value=query.get(id);
+  let map,layer,outline,sourceMap,border,marks;
+  function locate(sources){
+    if(!sourceMap){
+      sourceMap=L.map('sourcemap',{zoomSnap:.25,minZoom:5,maxZoom:12,scrollWheelZoom:false,attributionControl:false});
+      L.control.attribution({prefix:false}).addTo(sourceMap).addAttribution('NASA FIRMS · geo-spatial.org · Leaflet');
+      border=L.geoJSON(JGJ,{style:{weight:.9,color:'#819199',fillOpacity:1,fillColor:'#faf9f2'}}).addTo(sourceMap);
+      border.eachLayer(l=>l.bindTooltip(l.feature.properties.jud_name));
+      marks=L.layerGroup().addTo(sourceMap);
+      new ResizeObserver(()=>sourceMap.invalidateSize()).observe($('sourcemap'));
+    }
+    const bounds=border.getLayers().find(l=>l.feature.properties.code===display('area'))?.getBounds()||border.getBounds();
+    sourceMap.invalidateSize();sourceMap.fitBounds(bounds,{padding:[10,10],maxZoom:9});
+    marks.clearLayers();
+    const points=new Map();
+    for(const r of sources.slice().reverse()){
+      const center=L.latLngBounds(corners(a.nodes,r.id)).getCenter();
+      const marker=L.circleMarker(center,{radius:6,color:'white',weight:1,fillOpacity:.95,fillColor:recurring(r)?'#ce4208':'#166493'})
+        .bindPopup(cellId(r.id)+' · '+r.days+' zile · '+r.years+' ani · '+r.count+' detecții').addTo(marks);
+      points.set(r.id,marker);
+    }
+    $('hot').onclick=e=>{
+      const b=e.target.closest('button');
+      if(!b)return;
+      const marker=points.get(+b.dataset.zone);
+      sourceMap.setView(marker.getLatLng(),9,{animate:false});
+      marker.openPopup();
+      $('sourcemap').scrollIntoView({block:'center'});
+    };
+  }
+  function draw(trends,years){
+    const tones=['#173c90','#82b8d7','#c5c6c8','#f4ac79','#b72125'];
+    const color=r=>r.q<=.05&&r.s!==0?(r.s>0?4:0):2+Math.sign(r.slope);
+    const good=trends.filter(r=>r.q<=.05);
+    $('result').textContent=years.length<10?'Sunt necesari cel puțin 10 ani eligibili. Alege Suomi NPP sau Aqua.':
+      fmt(trends.length)+' celule testate · '+good.filter(r=>r.s>0).length+' creșteri și '+good.filter(r=>r.s<0).length+' scăderi cu q ≤ 0,05.';
+    for(const id of ['trendmap','trendkey','series'])$(id).hidden=!trends.length;
+    $('trendCSV').disabled=!trends.length;
+    if(!trends.length)return;
+    $('series').textContent='Selectează o celulă pentru panta Sen, p și q.';
+    $('trendkey').innerHTML=['Scădere · q ≤ 0,05','Pantă negativă','Pantă zero','Pantă pozitivă','Creștere · q ≤ 0,05'].map((v,i)=>'<span><i style="background:'+tones[i]+'"></i>'+v+'</span>').join('');
+    if(!map){
+      map=L.map('trendmap',{preferCanvas:true,zoomSnap:.25,minZoom:5,maxZoom:13,scrollWheelZoom:false,attributionControl:false});
+      L.control.attribution({prefix:false}).addTo(map).addAttribution('NASA FIRMS · geo-spatial.org · Leaflet');
+      outline=L.geoJSON(JGJ,{interactive:false,style:{weight:.8,color:'#82949b',fillOpacity:1,fillColor:'#fffdf7'}}).addTo(map);
+      layer=L.layerGroup().addTo(map);
+      new ResizeObserver(()=>map.invalidateSize()).observe($('trendmap'));
+    }
+    map.invalidateSize();map.fitBounds(outline.getBounds(),{padding:[8,8]});
+    layer.clearLayers();
+    for(const r of trends){
+      const label=cellId(r.id)+' · '+num(r.slope)+' detecții/an · p = '+r.p.toPrecision(3)+' · q = '+r.q.toPrecision(3);
+      L.polygon(corners(a.nodes,r.id),{stroke:false,fillColor:tones[color(r)],fillOpacity:1})
+        .bindTooltip(()=>label,{sticky:true}).on('click',()=>{
+          $('series').textContent=label+' · '+years.map((y,i)=>y+' – '+r.counts[i]).join(' | ');
+        }).addTo(layer);
+    }
+  }
+  function refresh(){
+    const q=new URLSearchParams({view:'research'});
+    for(const id of ids)q.set(id,display(id));
+    history.replaceState(null,'','?'+q);
+    const sat=+display('sat'),kind=display('kind'),areas=['area','versus'];
+    const {years,profiles,sources,trends}=analyze(a.rows,sat,kind,...areas.map(id=>a.counties.indexOf(display(id))));
+    const meta=[a.platforms[sat],years.join('|'),a.utc];
+    const fields=['platform','years_utc','updated_utc'];
+    const area=i=>display(areas[i])||'RO';
+    $('support').textContent=years.length+' ani cu detecții naționale în toate cele 12 luni · '+years.join(', ')+'. Arhiva standard până în 2025. Acoperirea zilnică locală poate varia.';
+    $('recap').textContent=selected('area')+' · '+fmt(sources.length)+' celule cu tip 2 · '+sources.filter(recurring).length+' recurente · '+fmt(sources.reduce((s,r)=>s+r.count,0))+' detecții de tip 2';
+    locate(sources);
+    $('hot').innerHTML=sources.slice(0,10).map(r=>'<tr>'+['<button data-zone="'+r.id+'">'+cellId(r.id)+'</button>',r.days,r.years,r.count-r.night,r.night,recurring(r)?'Da':'Nu'].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+    $('sourceCSV').disabled=!sources.length;
+    $('sourceCSV').onclick=()=>csv('surse-tip-2',[...fields,'area','cell','days','years','day_detections','night_detections','recurrent'],sources.map(r=>[...meta,area(0),cellId(r.id),r.days,r.years,r.count-r.night,r.night,recurring(r)]));
+    $('profiles').innerHTML=profiles.map(({monthly:v},i)=>{
+      const sum=m=>num(v[m]+v[m+1]+v[m+2]);
+      return '<article style="--tone:'+(i?'#188599':'#df4d19')+'"><b>'+selected(areas[i])+'</b>Maxim · '+peaks(v)+' &nbsp; Minim · '+peaks(v,Math.min)+'<br>Martie–mai · '+sum(2)+' &nbsp; Iunie–august · '+sum(5)+'</article>';
+    }).join('');
+    const top=Math.max(1,...profiles.flatMap(p=>p.monthly));
+    $('bars').innerHTML=months.map((m,i)=>'<div>'+short(i)+profiles.map(p=>'<i style="width:'+100*p.monthly[i]/top+'%"></i><span>'+num(p.monthly[i])+'</span>').join('')+'</div>').join('');
+    $('annual').innerHTML='<thead><tr><th>An</th>'+areas.map(id=>'<th>'+selected(id)+'</th>').join('')+'</tr></thead><tbody>'+years.map((y,i)=>'<tr><td>'+y+'</td>'+profiles.map(p=>'<td>'+peaks(p.annual[i])+'</td>').join('')+'</tr>').join('')+'</tbody>';
+    const reading=i=>profiles[0].series[i].key.split('-').reverse().join('.')+' · '+profiles[0].series[i].support+' ani · '+profiles.map((p,j)=>selected(areas[j])+' – '+num(p.series[i].mean)).join(' · ');
+    const cuts=[.5,1,5,20,50];
+    $('heat').innerHTML=profiles[0].series.map(({key,mean},i)=>{
+      const m=+key.slice(0,2),d=+key.slice(3);
+      return (d===1?'<span style="grid-column:1">'+short(m-1)+'</span>':'')+'<button data-index="'+i+'" title="'+reading(i)+'" aria-label="'+reading(i)+'" style="background:'+(mean?colors[scale(mean,cuts)]:'var(--bg)')+'"></button>';
+    }).join('');
+    $('heatkey').innerHTML='<span>Medie zilnică · fundal gol pentru zero sau date indisponibile</span>'+['(0 – 0,5)','≥ 0,5','≥ 1','≥ 5','≥ 20','≥ 50'].map((v,i)=>'<span><i style="background:'+colors[i]+'"></i>'+v+'</span>').join('');
+    $('reading').textContent='Alege o dată din calendar.';
+    $('heat').onclick=e=>{if(e.target.matches('button'))$('reading').textContent=reading(+e.target.dataset.index)};
+    $('seasonCSV').onclick=()=>csv('sezonalitate',[...fields,'source','area','month_day','years_available','detections','mean'],profiles.flatMap((p,i)=>p.series.map(r=>[...meta,kind||'ALL',area(i),r.key,r.support,r.count,r.mean])));
+    $('trendCSV').onclick=()=>csv('tendinte',[...fields,'source','cell','sen_per_year','S','p','q_bh',...years],trends.map(r=>[...meta,kind||'ALL',cellId(r.id),r.slope,r.s,r.p,r.q,...r.counts]));
+    draw(trends,years);
+  }
+  function toggle(study){
+    $('research').hidden=!study;$('tool').hidden=study;
+    $('regular').setAttribute('aria-pressed',!study);$('study').setAttribute('aria-pressed',study);
+    if(study)refresh();else restore();
+  }
+  for(const id of ids)$(id).onchange=refresh;
+  $('study').onclick=()=>toggle(true);
+  $('regular').onclick=()=>toggle(false);
+  if(query.get('view')==='research')toggle(true);
+}

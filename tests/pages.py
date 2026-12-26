@@ -8,7 +8,7 @@ from urllib.parse import quote
 from urllib.request import urlopen
 
 BASE = 'https://mariusbudileanu.github.io/romania-fire-dashboard/'
-RUNTIME = set('''index.html calendar.html calendar.mjs persistence.mjs calendar.css daily.json sentinel.html sentinel.mjs dashboard.js atlas.css stats.css flame.svg
+RUNTIME = set('''index.html calendar.html calendar.mjs research.mjs persistence.mjs calendar.css daily.json sentinel.html sentinel.mjs dashboard.js atlas.css stats.css flame.svg
 analysis.mjs map.mjs exports.mjs icons.mjs stats.mjs geography.js
 fires_data.js judete_timeseries.js recent_fires.js uat.topo.json vendor/topojson-client.min.js uat_stats.json areas.json
 basemap/context.geojson basemap/relief.webp

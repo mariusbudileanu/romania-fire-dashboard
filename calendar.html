@@ -18,12 +18,56 @@
 </header>
 <main id="lab">
 <div class="bar23"><div><p class="eyebrow">NASA FIRMS · România</p><h1>Calendar și persistență</h1></div><p id="status" role="status">Se încarcă observațiile…</p></div>
+<div class="buttons" aria-label="Analize temporale">
+<button class="btn" id="regular" aria-pressed="true">Calendar și grilă</button>
+<button class="btn" id="study" aria-pressed="false">Surse, sezonalitate și tendințe</button>
+</div>
+<div id="research" hidden>
+<section class="block">
+<div class="bar23"><h2>Profil multianual · UTC</h2><div class="buttons"><a href="#sources">Surse</a><a href="#season">Sezonalitate</a><a href="#spatial">Tendințe</a></div></div>
+<div class="controls">
+<label>Satelit<select id="sat"><option value="2">VIIRS Suomi NPP</option><option value="1">MODIS Aqua</option><option value="0">MODIS Terra</option><option value="3">VIIRS NOAA-20</option><option value="4">VIIRS NOAA-21</option></select></label>
+<label>Teritoriu<select id="area"></select></label>
+<label>Comparație sezonieră<select id="versus"></select></label>
+<label>Sezonalitate și tendințe<select id="kind"></select></label>
+</div>
+<p class="hint" id="support" role="status"></p>
+</section>
+<section class="block" id="sources">
+<div class="bar23"><h2>Surse termice statice</h2><button class="btn" id="sourceCSV">CSV surse</button></div>
+<p class="note">Toate observațiile FIRMS de tip 2 din teritoriul ales, indiferent de filtrul sezonier. O celulă recurentă are cel puțin 30 de zile cu asemenea detecții în cel puțin 3 ani distincți. Poate include instalații industriale. Identificarea lor necesită verificare independentă.</p>
+<div id="recap" class="hint"></div>
+<div class="columns"><div id="sourcemap" aria-label="Celule cu surse statice"></div><div class="scroll"><table><thead><tr><th>Celulă · 5 km</th><th>Zile</th><th>Ani</th><th>Zi</th><th>Noapte</th><th>Recurentă</th></tr></thead><tbody id="hot"></tbody></table></div></div>
+<p class="note">Cercurile portocalii indică celule recurente, cele albastre indică alte celule de tip 2. Tabelul prezintă primele 10 celule după numărul de zile. Selectează un cod pentru localizare. Exportul include toate celulele cu tip 2.</p>
+</section>
+<section class="block" id="season">
+<div class="bar23"><h2>Sezonalitate</h2><button class="btn" id="seasonCSV">CSV zilnic multianual</button></div>
+<p class="note">Număr mediu de detecții pe lună calendaristică. Barele au aceeași scară pentru ambele teritorii. Valorile depind și de suprafața teritoriului.</p>
+<div id="profiles"></div>
+<div id="bars"></div>
+<h3>Calendar multianual</h3>
+<p class="note">Media detecțiilor pentru fiecare dată din an în primul teritoriu. Alege o zi pentru a compara ambele teritorii.</p>
+<div id="heat"></div><div class="key" id="heatkey"></div><div id="reading" class="hint" aria-live="polite"></div>
+<details><summary>Lunile de vârf pe ani</summary><div class="scroll"><table id="annual"></table></div></details>
+</section>
+<section class="block" id="spatial">
+<div class="bar23"><h2>Tendințe naționale · 5 × 5 km</h2><button class="btn" id="trendCSV">CSV tendințe</button></div>
+<p class="note">Harta păstrează întreaga țară pentru corecția testelor multiple. Panta Sen exprimă variația anuală a numărului de detecții. Selectează o celulă pentru seria anuală.</p>
+<div id="result" class="hint"></div>
+<div id="trendmap" aria-label="Tendința numărului anual de detecții"></div>
+<div id="trendkey" class="key"></div>
+<div id="series" class="hint"></div>
+<p class="note">Test Mann–Kendall bilateral, ajustare Benjamini–Hochberg la 5%. Culorile deschise și griul indică rezultate neconcludente. Zero în serie înseamnă zero detecții în arhivă. Acoperirea locală, norii, ora de trecere și autocorelația pot influența rezultatele. Interpretare exploratorie.</p>
+</section>
+</div>
 <div id="tool" hidden>
 <section class="controls block" aria-label="Filtre">
 <label>De la<select id="first"></select></label><label>Până la<select id="last"></select></label>
 <label>Teritoriu<select id="county"><option value="">România</option></select></label>
 <label>Produs<select id="product"><option value="">Toate produsele</option></select></label>
 <label>Ora de referință<select id="zone"><option value="UTC">UTC</option><option value="Europe/Bucharest">Ora României</option></select></label>
+<label>Tip FIRMS<select id="source"><option value="">Toate tipurile</option><option value="exclude">Fără surse statice (2)</option><option value="2">Surse statice (2)</option><option value="0">Vegetație prezumată (0)</option><option value="3">Offshore (3)</option><option value="-1">Necunoscut</option></select></label>
+<label>Iluminare<select id="light"><option value="">Zi și noapte</option><option value="D">Zi</option><option value="N">Noapte</option></select></label>
 <button class="btn" id="reset">Resetează</button>
 </section>
 <section class="block totals" id="totals" aria-live="polite"></section>
@@ -54,6 +98,7 @@
 </div>
 <section class="block" id="method">
 <h2>Cum se citesc rezultatele</h2>
+<p>Filtrul „Fără surse statice” elimină doar detecțiile de tip 2. Păstrează celelalte observații din aceeași celulă, inclusiv detecțiile fără clasificare. Iluminarea urmează marcajul zi/noapte al satelitului.</p>
 <p>O zi activă are cel puțin o detecție termică. Mai multe observații în aceeași zi contribuie o singură dată la persistența celulei. Seria maximă numără zile calendaristice consecutive cu detecții. O zi fără înregistrări întrerupe seria. Acoperirea satelitară poate fi incompletă.</p>
 <p>Selectează o zi pentru a vedea harta acelei zile. Selectează o celulă pe hartă sau în tabel pentru calendarul ei. Anul din calendar schimbă doar anul afișat. CSV-ul zilnic acoperă întregul interval pentru celula aleasă sau pentru teritoriu. Exporturile grilei includ toate celulele active din harta filtrată.</p>
 <p>Grila europeană ETRS89-LAEA (EPSG:3035) are celule de 25 km². La limite, pătratul este afișat integral, iar detecțiile sunt filtrate după județul centrului pixelului. Persistența poate reflecta și surse industriale. Din aceste date nu se poate determina durata unui incendiu. Produsele disponibile variază în timp.</p>

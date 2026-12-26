@@ -42,6 +42,7 @@ include:
   - "vendo[r]"
   - "calendar.htm[l]"
   - "calendar.mj[s]"
+  - "research.mj[s]"
   - "persistence.mj[s]"
   - "calendar.cs[s]"
   - "daily.jso[n]"

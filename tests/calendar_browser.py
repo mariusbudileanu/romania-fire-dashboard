@@ -20,7 +20,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
     p.select_option('#product','NOAA21')
     p.select_option('#zone','Europe/Bucharest')
     import datetime as dt
-    expected=sum(n for k,z,t,n in data['rows'] if t//4==data['counties'].index('GL') and t%4==3 and
+    expected=sum(n for k,z,t,n,code in data['rows'] if t//4==data['counties'].index('GL') and t%4==3 and
                  (dt.date(2000,1,1)+dt.timedelta(days=(k+1)//2)).year==2024)
     assert total()==expected>0
     def export(button):
@@ -53,6 +53,39 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
     for w in [1440,1225,1050,900,768,390,320]:
         p.set_viewport_size(dict(width=w,height=850))
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
+    p.set_viewport_size(dict(width=1440,height=960))
+    p.click('#reset')
+    p.wait_for_selector('#months button')
+    p.select_option('#source','2')
+    p.select_option('#light','N')
+    assert total()==sum(r[3] for r in data['rows'] if r[4]%10==8)
+    p.click('#study')
+    p.wait_for_selector('#hot button')
+    p.locator('#hot button').first.click()
+    p.wait_for_selector('#sourcemap .leaflet-popup')
+    assert sum(r['recurrent']=='true' for r in export('sourceCSV'))==15
+    seasonal=export('seasonCSV')
+    assert len(seasonal)==732 and seasonal[59]['years_available']=='3'
+    assert sum(int(r['detections']) for r in seasonal[:366])==160888
+    trends=export('trendCSV')
+    assert len(trends)==7896 and min(float(r['q_bh']) for r in trends)>.05
+    p.select_option('#area','GL')
+    p.select_option('#versus','CJ')
+    p.select_option('#sat','4')
+    assert p.is_disabled('#trendCSV') and p.is_hidden('#trendmap')
+    p.locator('#heat button').first.click()
+    assert '01.01' in p.inner_text('#reading')
+    share=p.url
+    p.reload()
+    p.wait_for_selector('#research')
+    assert p.url==share and p.input_value('#area')=='GL' and p.input_value('#sat')=='4'
+    p.select_option('#sat','1')
+    assert p.is_visible('#trendmap')
+    for w in [1440,768,390,320]:
+        p.set_viewport_size(dict(width=w,height=850))
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
+    p.click('#regular')
+    p.wait_for_selector('#gridmap')
     assert not errors,errors
     print('Calendar, grid, local dates, county, sensor, day, link and downloads passed',expected)
     browser.close()

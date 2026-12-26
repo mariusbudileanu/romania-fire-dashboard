@@ -11,11 +11,14 @@ county,product,month=Counter(),Counter(),Counter()
 days=set()
 cells=set()
 assert a['utc'][:10]==d['kpis']['last_update']
-for t,z,tag,n in a['rows']:
+sat,kind=Counter(),Counter()
+for t,z,tag,n,code in a["rows"]:
     assert type(n) is int and n>0 and t>=last
     last=t
     day=date(2000,1,1)+timedelta(days=t//2)
     assert '2000-11-01'<=str(day)<=a['utc'][:10]
+    sat[day.year,a["platforms"][code//10]]+=n
+    kind[day.year,str(code%5-1) if code%5 else "unknown"]+=n
     days.add(day)
     cells.add(z)
     county[a['counties'][tag//4],day.year]+=n
@@ -33,3 +36,9 @@ for z in cells:
         lat,lon=a['nodes'][str(z+s)]
         assert 43<lat<49 and 20<lon<31
 print(a['total'],len(days),len(cells))
+for field,counts in [('satellite',sat),('type_year',kind)]:
+    for row in d[field]:
+        y=row.pop('YEAR')
+        for k,v in row.items():
+            assert counts.pop((y,k),0)==v
+    assert not counts
