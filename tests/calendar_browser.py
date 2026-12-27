@@ -13,6 +13,19 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
     def total():
         return int(p.locator('#totals b').first.inner_text().replace('.',''))
     assert total()==data['total']
+    p.select_option('#year','2006')
+    assert p.input_value('#first')==p.input_value('#last')=='2006'
+    assert p.inner_text('#period')=='01.01.2006 – 31.12.2006 · UTC'
+    assert total()==5387 and p.locator('#totals b').nth(1).inner_text()=='217'
+    p.reload()
+    p.wait_for_selector('#months button')
+    assert total()==5387
+    p.locator('#months button[style*="background"]').first.click()
+    assert p.is_visible('#clearDay')
+    p.select_option('#year','2008')
+    assert not p.is_visible('#clearDay') and '01.01.2008' in p.inner_text('#period')
+    p.select_option('#first','2006')
+    assert '01.01.2006 – 31.12.2008' in p.inner_text('#period')
     p.select_option('#first','2024')
     p.select_option('#last','2024')
     assert p.locator('#months button').count()==366

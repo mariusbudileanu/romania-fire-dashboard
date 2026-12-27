@@ -38,6 +38,10 @@ async function start(){
   const query=new URLSearchParams(location.search);
   $('year').value=$('last').value=endYear;
   for(const id of controls)if([...$(id).options].some(o=>o.value===query.get(id)))$(id).value=query.get(id);
+  function selectYear(){
+    $('first').value=$('last').value=display('year');
+  }
+  if(query.get('year')===display('year')&&!query.has('first')&&!query.has('last'))selectYear();
   if(+display('first')>+display('last'))$('first').value=display('last');
   let rows=a.rows;
   function subset(){
@@ -111,7 +115,7 @@ async function start(){
     $('clearCell').hidden=!cell;
     const r=summary.grid.get(cell);
     $('details').textContent=r?cellId(cell)+' · '+fmt(r.count)+' detecții · '+fmt(r.days)+' zile · '+r.years+' ani · serie maximă de '+r.streak+' '+label(r.streak,['zi','zile'])+' ('+date(r.start)+' – '+date(r.end)+')':
-      cell?cellId(cell)+' · fără înregistrări în această zi':rank.length?'Alege o celulă pe hartă sau în tabel pentru a vedea calendarul ei.':'Fără înregistrări pentru selecția curentă.';
+      cell?cellId(cell)+' · fără înregistrări în perioada selectată':rank.length?'Alege o celulă pe hartă sau în tabel pentru a vedea calendarul ei.':'Fără înregistrări pentru selecția curentă.';
     table();
   }
   function choose(id,zoom=false){
@@ -122,13 +126,12 @@ async function start(){
   }
   function render(recenter=false){
     const limit=+(display('zone')==='UTC'?a.utc:a.local).slice(0,4);
-    for(const id of ['first','last']){
+    for(const id of ['first','last','year']){
       for(const o of $(id).options)o.disabled=+o.value>limit;
       if(+display(id)>limit)$(id).value=limit;
     }
     const year=Math.max(+display('first'),Math.min(+display('year'),+display('last')));
     $('year').value=year;
-    for(const o of $('year').options)o.disabled=+o.value<+display('first')||+o.value>+display('last');
     filtered=params();summary=summarize(rows,filtered);
     const metric=day===null?display('metric'):'count';
     const cuts=metric==='count'?[2,5,10,25,100]:metric==='days'?[2,4,8,16,32]:[2,3,5,10,15];
@@ -161,7 +164,7 @@ async function start(){
     if(id==='source'||id==='light')subset();
     if(id==='first'&&+display(id)>+display('last'))$('last').value=display(id);
     if(id==='last'&&+display(id)<+display('first'))$('first').value=display(id);
-    if(id==='year'&&day===null){calendar();updateUrl();return}
+    if(id==='year')selectYear();
     if(id!=='metric')day=null;
     if(['first','last','county','product','source','light'].includes(id))cell=null;
     render(id==='county');
