@@ -1,3 +1,4 @@
+import {navigation} from './navigation.mjs';
 import {defineData,rows,summary} from './analysis.mjs';
 import {Atlas,fmt,esc,finite,metrics,methods,layers,range,legendContent} from './map.mjs';
 import {icon} from './icons.mjs';
@@ -117,8 +118,7 @@ function writeUrl(push=false){
  if(location.pathname+location.search!==next)history[push?'pushState':'replaceState']({},'',next);
 }
 function header(){
- $('header').innerHTML=`<button class="brand" data-a="home"><img src="flame.svg" width="32" height="38" alt=""><span>Fire<span>Atlas</span></span><i>România</i></button>
- <nav aria-label="Secțiuni">${[['map','map','Hartă'],['charts','chart-no-axes-combined','Analize'],['calendar','calendar','Calendar'],['events','flame','Evenimente'],['land','layers','Terenuri'],['live','radar','Detecții recente']].map(([t,i,n])=>['calendar','events','land'].includes(t)?'<a class="navlink" href="'+t+'.html">'+icon(i)+'<span>'+n+'</span></a>':node('tab:'+t,i,n,'navlink',state.tab===t?'aria-current="page"':'')).join('')}</nav>
+ $('header').innerHTML=`${navigation(state.tab,true)}
  <div class="header-end"><div class="stamp">${icon('clock-3')}<span>Actualizat <b>${stamp(d.kpis.last_update)}</b></span></div>
  ${node('cite','','Citează','btn citation-btn')}
  ${mini('help','circle-help','Despre date și metodologie')+mini('theme',isDark()?'sun':'moon','Schimbă tema')}<em></em>

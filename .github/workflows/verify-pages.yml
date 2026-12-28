@@ -27,3 +27,4 @@ jobs:
           python tests/calendar_browser.py
           python tests/events_browser.py
           python tests/land_browser.py
+          python tests/navigation_browser.py

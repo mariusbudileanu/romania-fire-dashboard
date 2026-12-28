@@ -1,12 +1,12 @@
 <!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FireAtlas România · Evenimente experimentale</title>
+<link rel="icon" href="flame.svg">
 <link rel="stylesheet" href="vendor/leaflet.css">
 
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#152943;font:15px/1.5 system-ui,sans-serif}
-header,.row,nav,.filters{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-header{background:white;border-bottom:1px solid #dfe5ec;padding:14px 4vw}header svg{width:26px;height:32px}
-header b{font-size:21px;letter-spacing:-.7px}em{color:#d74513;font-style:normal}nav{margin-left:auto}
+.row,.filters{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+
 main{width:min(1450px,94%);margin:28px auto}button,input,select{font:inherit;border:1px solid #d5dee6;border-radius:9px;padding:8px 12px;color:inherit;background:white;max-width:100%}button{cursor:pointer;font-weight:600}button:hover,tr:hover{background:#fff3ec}button:disabled{opacity:.5;cursor:default}
 .primary,[aria-pressed=true]{background:#cf4010;color:white;border-color:#cf4010}.primary:hover,[aria-pressed=true]:hover{background:#a53209}
 h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(25px,3vw,36px);letter-spacing:-1px}h2{font-size:19px}
@@ -20,12 +20,13 @@ section,.card{background:white;border:1px solid #dee5ec;border-radius:17px;paddi
 .notice{background:#fff3e8;border-radius:9px;padding:10px;color:#8b3c13;font-size:14px}
 .scroll{overflow:auto}table{border-collapse:collapse;white-space:nowrap;font-size:13px;width:100%}td,th{padding:9px;border-bottom:1px solid #e6ecf1;text-align:right}td:first-child,th:first-child{text-align:left}th{color:#496079}td button{color:#b9360d;padding:3px 8px}#list tr{cursor:pointer}tr.current{background:#fff0df}#times{max-height:150px;overflow:auto}#times td{padding:5px}
 #examples{margin:14px 0}#examples button{font-size:13px;margin:3px}#study p{max-width:92ch}#study h2{margin-top:20px}#study .picked{background:#ffeadb}
-[hidden]{display:none!important}@media(max-width:850px){.split{grid-template-columns:100%}.stats{grid-template-columns:1fr 1fr}#map{height:360px}section{padding:12px}nav{margin:0}header{gap:7px}.filters label{min-width:42%}button{font-size:13px}}
+[hidden]{display:none!important}@media(max-width:850px){.split{grid-template-columns:100%}.stats{grid-template-columns:1fr 1fr}#map{height:360px}section{padding:12px}.filters label{min-width:42%}button{font-size:13px}}
 #lab h3{margin-top:22px}#lab .filters{margin:12px 0}#plot svg{font:13px system-ui;fill:#253952}#plot circle{cursor:pointer}#moment{font-weight:bold}#plot circle:hover{stroke:black}#lab input{accent-color:#d94b13;padding:0;min-height:34px}#lab label:first-of-type{flex:2}a{color:#145484}#info button{margin:4px}#lab{scroll-margin:20px}
 </style>
-<header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 48"><defs><linearGradient id="a" x1="0" y1="0" x2="0.5" y2="1"><stop stop-color="#ff9229"/><stop offset="1" stop-color="#ef3818"/></linearGradient></defs><path fill="url(#a)" d="M17 1c1 10-9 13-9 23-3-3-3-6-3-8-10 18 2 31 16 31 11 0 20-8 20-20 0-5-3-11-8-15 1 4 0 8-2 10C32 12 23 4 17 1Z"/><path fill="#fff" d="M22 18c0 8-10 10-10 18 0 5 4 9 9 9 6 0 10-5 9-11-1 3-2 4-4 5 3-8 2-14-4-21Z"/><path fill="#ff9e22" d="M22 32c0 4-5 6-5 10 0 6 9 6 9 0 0-4-2-7-4-10Z"/></svg>
-<b>Fire<em>Atlas</em> România</b><nav><a href="./">Hartă</a><a href="./?tab=charts">Analize</a><a href="calendar.html">Calendar</a><a href="land.html">Terenuri</a><a href="./?tab=live">Detecții recente</a><button id="eventsTab" aria-pressed="true">Evenimente</button><button id="studyTab" aria-pressed="false">Studiu experimental</button></nav></header>
-<main><div class="eyebrow">FIREATLAS 2.8 · EXPERIMENT · NASA FIRMS · 2000–2025</div>
+<link rel="stylesheet" href="navigation.css">
+<header id="header" data-section="events"></header>
+<script type="module" src="navigation.mjs"></script>
+<main><div class="row" role="group" aria-label="Vizualizare" style="margin-bottom:18px"><button id="eventsTab" aria-pressed="true">Evenimente</button><button id="studyTab" aria-pressed="false">Studiu experimental</button></div><div class="eyebrow">FIREATLAS 2.8 · EXPERIMENT · NASA FIRMS · 2000–2025</div>
 <h1>Evenimente termice candidate</h1>
 <p id="loading">Se încarcă arhiva de evenimente…</p>
 <div id="events" hidden>

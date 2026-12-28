@@ -31,7 +31,7 @@
 @media(min-width:1051px){.columns>.block{display:flex;flex-direction:column}#gridmap{flex:1;min-height:620px}}
 @media(max-width:1050px){.columns{display:block}.month button{height:25px}#months{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:760px){#months{grid-template-columns:repeat(3,1fr)}.totals{grid-template-columns:1fr 1fr}.block{padding:12px}.month button{height:22px}.controls{gap:9px}}
-@media(max-width:580px){#months{grid-template-columns:repeat(2,1fr);gap:13px 10px}.controls label,.controls label:nth-child(n+3){min-width:42%}#gridmap{height:360px}.header-end .btn{width:auto;padding:0 6px;font-size:12px}#header .brand img{width:23px}#header .brand{font-size:17px;gap:5px}.totals b{font-size:20px}}
+@media(max-width:580px){#months{grid-template-columns:repeat(2,1fr);gap:13px 10px}.controls label,.controls label:nth-child(n+3){min-width:42%}#gridmap{height:360px}.header-end .btn{width:auto;padding:0 6px;font-size:12px}.totals b{font-size:20px}}
 #lab .bar23 select{width:auto}#lab .controls select{width:100%}
 #lab [aria-pressed=true].btn{background:var(--accent);color:white}
 #research .buttons a{color:var(--accent);font-size:14px;text-decoration:underline}

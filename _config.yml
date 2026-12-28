@@ -29,6 +29,8 @@ include:
   - "leaflet.j[s]"
   - "leaflet@1.9.4-LICENSE.tx[t]"
   - "map.mj[s]"
+  - "navigation.mj[s]"
+  - "navigation.cs[s]"
   - "recent_fires.j[s]"
   - "relief.web[p]"
   - "sentinel.htm[l]"
