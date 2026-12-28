@@ -1,0 +1,90 @@
+<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FireAtlas România · Evenimente experimentale</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#152943;font:15px/1.5 system-ui,sans-serif}
+header,.row,nav,.filters{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{background:white;border-bottom:1px solid #dfe5ec;padding:14px 4vw}header svg{width:26px;height:32px}
+header b{font-size:21px;letter-spacing:-.7px}em{color:#d74513;font-style:normal}nav{margin-left:auto}
+main{width:min(1450px,94%);margin:28px auto}button,input,select{font:inherit;border:1px solid #d5dee6;border-radius:9px;padding:8px 12px;color:inherit;background:white;max-width:100%}button{cursor:pointer;font-weight:600}button:hover,tr:hover{background:#fff3ec}button:disabled{opacity:.5;cursor:default}
+.primary,[aria-pressed=true]{background:#cf4010;color:white;border-color:#cf4010}.primary:hover,[aria-pressed=true]:hover{background:#a53209}
+h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(25px,3vw,36px);letter-spacing:-1px}h2{font-size:19px}
+small,.muted,label{color:#53677c;font-size:13px}.eyebrow{color:#b43b14;letter-spacing:1.6px;font-size:12px;font-weight:750}
+section,.card{background:white;border:1px solid #dee5ec;border-radius:17px;padding:18px;margin:14px 0;min-width:0}
+.filters{align-items:flex-end}.filters label{flex:1;min-width:138px}label select,label input{display:block;width:100%;margin-top:5px;font-size:14px}
+.stats,.split{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stats b{display:block;font-size:25px}.stats div{padding-left:12px;border-left:3px solid #dde5ec}.stats div:first-child{border-color:#e64715}
+.split{grid-template-columns:1.5fr 1fr}.split section{margin:0}.row{justify-content:space-between}
+#map{height:470px;border-radius:12px;background:#dfecef;isolation:isolate}#info{overflow-wrap:anywhere}#info strong{font-size:18px}#info p{margin:9px 0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:13px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.notice{background:#fff3e8;border-radius:9px;padding:10px;color:#8b3c13;font-size:14px}
+.scroll{overflow:auto}table{border-collapse:collapse;white-space:nowrap;font-size:13px;width:100%}td,th{padding:9px;border-bottom:1px solid #e6ecf1;text-align:right}td:first-child,th:first-child{text-align:left}th{color:#496079}td button{color:#b9360d;padding:3px 8px}#list tr{cursor:pointer}tr.current{background:#fff0df}#times{max-height:150px;overflow:auto}#times td{padding:5px}
+#examples{margin:14px 0}#examples button{font-size:13px;margin:3px}#study p{max-width:92ch}#study h2{margin-top:20px}#study .picked{background:#ffeadb}
+[hidden]{display:none!important}@media(max-width:850px){.split{grid-template-columns:100%}.stats{grid-template-columns:1fr 1fr}#map{height:360px}section{padding:12px}nav{margin:0}header{gap:7px}.filters label{min-width:42%}button{font-size:13px}}
+#lab h3{margin-top:22px}#lab .filters{margin:12px 0}#plot svg{font:13px system-ui;fill:#253952}#plot circle{cursor:pointer}#moment{font-weight:bold}#plot circle:hover{stroke:black}#lab input{accent-color:#d94b13;padding:0;min-height:34px}#lab label:first-of-type{flex:2}a{color:#145484}#info button{margin:4px}#lab{scroll-margin:20px}
+</style>
+<header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 48"><defs><linearGradient id="a" x1="0" y1="0" x2="0.5" y2="1"><stop stop-color="#ff9229"/><stop offset="1" stop-color="#ef3818"/></linearGradient></defs><path fill="url(#a)" d="M17 1c1 10-9 13-9 23-3-3-3-6-3-8-10 18 2 31 16 31 11 0 20-8 20-20 0-5-3-11-8-15 1 4 0 8-2 10C32 12 23 4 17 1Z"/><path fill="#fff" d="M22 18c0 8-10 10-10 18 0 5 4 9 9 9 6 0 10-5 9-11-1 3-2 4-4 5 3-8 2-14-4-21Z"/><path fill="#ff9e22" d="M22 32c0 4-5 6-5 10 0 6 9 6 9 0 0-4-2-7-4-10Z"/></svg>
+<b>Fire<em>Atlas</em> România</b><nav><a href="./">Hartă</a><a href="./?tab=charts">Analize</a><a href="calendar.html">Calendar</a><a href="./?tab=live">Detecții recente</a><button id="eventsTab" aria-pressed="true">Evenimente</button><button id="studyTab" aria-pressed="false">Studiu experimental</button></nav></header>
+<main><div class="eyebrow">FIREATLAS 2.6 · EXPERIMENT · NASA FIRMS · 2000–2025</div>
+<h1>Evenimente termice candidate</h1>
+<p id="loading">Se încarcă arhiva de evenimente…</p>
+<div id="events" hidden>
+<p class="muted">Grupuri de cel puțin două detecții de tip 0, legate la maximum 1,5 km și 12 ore între vecini. Un grup poate reuni mai multe focare. Numărul incendiilor reale rămâne necunoscut.</p>
+<section class="filters">
+<label>An de început · UTC<select id="year"></select></label>
+<label>Județ implicat<select id="county"><option value="">România</option></select></label>
+<label>Tip de grup<select id="mode"><option value="">Toate grupurile</option><option value="robust">Selecție prudentă</option><option value="chain">De verificat</option><option value="one">O singură achiziție</option><option value="multi">Mai mulți sateliți</option><option value="stable">Membri stabili</option></select></label>
+<label>Ordine descrescătoare<select id="sort"><option value="4">Detecții</option><option value="7">FRP maxim</option><option value="3">Interval observat</option><option value="9">Diametru</option><option value="1">Data începerii</option></select></label>
+<label>ID sau UAT<input id="search" type="search" placeholder="ex. Crișan"></label>
+<button id="reset">Resetează</button></section>
+<section class="stats" id="stats" aria-live="polite"></section>
+<div id="examples">Exemple <button data-id="FA2025-375896">Tulcea · grup extins</button><button data-id="FA2022-316808">Buzău · grup stabil</button><button data-id="FA2025-398402">Rosetti · interval lung</button></div>
+<div class="split"><section><div class="row"><h2 id="maptitle">Distribuție spațială</h2><button id="back">Toate grupurile</button></div>
+<div id="map"></div><div class="legend" id="legend"></div></section>
+<section id="info"></section></div>
+<section id="lab" hidden>
+<div class="row"><h2>Explorarea grupului</h2><button id="whole">Grup inițial</button></div>
+<div class="filters">
+<button id="play" class="primary">Redă</button>
+<label>Moment UTC<input type="range" min="0" step="1" id="frame"></label>
+<label>Viteză<select id="speed"><option value="1600">0,5×</option><option value="800" selected>1×</option><option value="400">2×</option><option value="200">4×</option></select></label>
+<label>Distribuția întregului grup<select id="shape"><option value="">Doar puncte</option><option value="hull">Contur concav</option><option value="ellipse">Elipsă de dispersie</option><option value="both">Ambele</option></select></label>
+</div>
+<p id="moment" aria-live="polite"></p>
+<p class="muted" id="shapeNote"></p>
+<p class="muted">Redarea adaugă detecțiile în ordinea minutelor UTC observate, cu pași egali pe ecran. Nu estimează propagarea între treceri. Conturul verde și elipsa violet descriu distribuția tuturor centrelor din grup. Suprafața arsă rămâne necunoscută.</p>
+<h3>Putere radiativă · MW</h3>
+<div class="row"><label>Indicator pe satelit și minut<select id="stat"><option value="max">FRP maxim</option><option value="mean">FRP mediu</option><option value="sum">Suma FRP</option></select></label><div class="legend" id="satkey"></div></div>
+<div id="plot" class="scroll"></div>
+<p class="muted">Axa orizontală păstrează timpul scurs. Punctele pot coincide. Alege un punct sau un rând din tabel pentru a vedea momentul pe hartă. Suma puterilor depinde de numărul de pixeli și nu măsoară energia eliberată.</p>
+<details><summary>Valori pe satelit și minut</summary><div class="scroll"><table><thead><tr><th>UTC</th><th>Satelit</th><th>Pixeli</th><th>Maxim</th><th>Medie</th><th>Sumă</th></tr></thead><tbody id="powerRows"></tbody></table></div></details>
+<h3>Comparația pragurilor</h3>
+<div class="filters">
+<label>Distanță între vecini<select id="radius"><option>1 km</option><option selected>1,5 km</option><option>2 km</option></select></label>
+<label>Interval între vecini<select id="gap"><option>6 h</option><option selected>12 h</option><option>24 h</option></select></label>
+<button id="compare">Compară pe hartă</button></div>
+<p id="summary" class="notice" role="status"></p>
+<p class="muted">Harta comparativă arată toate componentele care conțin cel puțin un membru inițial. Culorile separă componentele, conturul negru marchează puncte adăugate. Fișa, graficul și exporturile păstrează grupul inițial.</p>
+</section>
+<section><div class="row"><h2>Catalogul selecției</h2><button id="download" class="primary">Descarcă CSV</button></div>
+<p class="muted">Anul și județul selectează grupuri întregi. Un grup care traversează o limită apare în fiecare județ implicat. Selectează un cod pentru a vedea observațiile pe hartă.</p>
+<div class="scroll"><table><thead><tr><th>Identificator</th><th>Început UTC</th><th>Județe</th><th>Detecții</th><th>Achiziții</th><th>Interval</th><th>FRP max. · MW</th><th>Diametru · km</th><th>Stabil</th></tr></thead><tbody id="list"></tbody></table></div>
+<div class="row" style="margin-top:14px"><button id="prev">Înapoi</button><span id="page"></span><button id="next">Înainte</button></div></section>
+</div>
+<section id="study" hidden>
+<h2>Cât de mult depind rezultatele de praguri?</h2>
+<p>În cele 20 de scenarii apar între 58.481 și 76.694 de grupuri. O rază mai mare poate asocia observații izolate, dar poate și uni grupuri existente. Nu există un număr de incendii confirmat prin această metodă.</p>
+<div class="notice">La 1,5 km și 12 ore, 44.632 din 73.650 de grupuri păstrează membrii la ambele praguri de control. Selecția prudentă reține 23.672 cu cel puțin două achiziții, membri stabili și fără avertisment de extindere.</div>
+<h2>Analiza de sensibilitate · România</h2>
+<p class="muted">Pragurile limitează distanța și timpul dintre vecini. Intervalul total poate depăși pragul prin conexiuni succesive.</p>
+<div class="scroll"><table><thead><tr><th>Rază · m</th><th>Ore</th><th>Grupuri</th><th>Detecții grupate</th><th>Izolate</th><th>≥ 3 detecții</th><th>Interval peste prag</th><th>Max. detecții / grup</th></tr></thead><tbody id="matrix"></tbody></table></div>
+<h2>Metodă și limite</h2>
+<p>Din 433.893 de detecții standard, 401.425 au tip 0, vegetație prezumată. Am exclus 29.232 surse statice și 3.236 observații offshore. Gruparea folosește componente conexe în EPSG:3035 și timp UTC, pe toată seria. Observațiile izolate rămân în arhiva de control.</p>
+<p><b>Stabil</b> înseamnă exact aceiași membri și la 1 km / 6 h și la 2 km / 24 h. <b>De verificat</b> marchează un diametru peste 3 km sau un interval peste 12 ore. Stabilitatea nu demonstrează existența unui singur incendiu.</p>
+<p>O achiziție reprezintă o pereche satelit–minut UTC. Un satelit poate înregistra același focar în minute consecutive. Intervalul dintre prima și ultima detecție poate fi zero. Diametrul este distanța maximă între centrele pixelilor. Suprafața arsă și durata efectivă nu se pot deduce.</p>
+<p>Arhiva începe în noiembrie 2000. Acoperirea variabilă, norii, lacunele și creșterea numărului de sateliți limitează comparațiile între ani. Următoarea verificare necesită observații independente.</p><h2>Cercetări în Delta Dunării</h2>
+<p>Budileanu M, Serban ID, Constantinescu S (2025). <a href="https://doi.org/10.3897/saddi.30.160580" target="_blank" rel="noopener">A paradigm shift in monitoring the Danube Delta (Romania): Insights from Earth Observation Data</a>. Scientific Annals of the Danube Delta Institute 30, 55–66.</p>
+<p>Figurile 3 și 5 documentează activitatea din februarie 2025 prin imagini Sentinel-2, Landsat 9 și detecții termice. Coincidența în timp cu exemplul Tulcea nu validează apartenența tuturor detecțiilor la același incendiu.</p></section>
+<small>FireAtlas România · NASA FIRMS · limite generalizate geo-spatial.org · Leaflet 1.9.4 · Arhivă istorică</small></main>
+<script src="vendor/leaflet.js"></script>
+<script type="module" src="events.mjs"></script></html>

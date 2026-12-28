@@ -25,3 +25,4 @@ jobs:
         run: |
           python tests/browser.py
           python tests/calendar_browser.py
+          python tests/events_browser.py

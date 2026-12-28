@@ -46,3 +46,6 @@ include:
   - "persistence.mj[s]"
   - "calendar.cs[s]"
   - "daily.jso[n]"
+  - "events.htm[l]"
+  - "events.mj[s]"
+  - "events.bi[n]"

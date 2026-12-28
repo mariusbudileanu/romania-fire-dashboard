@@ -112,3 +112,23 @@ Modulul experimental permite explorarea separată a observațiilor SLSTR dintr-u
 Datele [Natural Earth](https://www.naturalearthdata.com/) la scara 1:10.000.000, de Tom Patterson, Nathaniel Vaughn Kelso și colaboratorii, sunt în [domeniul public](https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/LICENSE.md). Fundalul oferă orientare geografică și nu intervine în atribuirea detecțiilor ori în calculul ariilor.
 
 [Relieful SR_HR](https://github.com/nvkelso/natural-earth-raster/tree/f04832c819e7a203d159dffe93cd9245332d6b33/10m_rasters/SR_HR) cu pas de un minut de arc este decupat la 12–38° E, 38–53° N, reeșantionat pe rânduri pentru Web Mercator (EPSG:3857) și deschis la culoare. [Hidrografia și granițele](https://github.com/nvkelso/natural-earth-vector/tree/ca96624a56bd078437bca8184e78163e5039ad19/geojson) sunt decupate în aceeași fereastră, simplificate la 0,004° și cuantizate la 0,0001°. Hidrografia este selectivă. Unele granițe sunt disputate.
+
+## Evenimente termice candidate · modul experimental
+
+[Catalogul](https://mariusbudileanu.github.io/romania-fire-dashboard/events.html) folosește arhiva standard FIRMS din 1 noiembrie 2000 – 31 decembrie 2025. Din 433.893 de detecții, 401.425 au tipul 0, vegetație prezumată. Sunt excluse tipurile 2 și 3. Catalogul rămâne fix între reviziile arhivei istorice. Datele recente se consultă separat.
+
+Se leagă două centre de pixeli dacă distanța euclidiană în EPSG:3035 este cel mult 1.500 m și diferența absolută a momentelor UTC este cel mult 12 ore. Gruparea folosește componente conexe pe întreaga serie. Legăturile succesive pot reuni focare independente, iar o pauză de observare poate separa același incendiu. Cele 73.650 de componente cu cel puțin două detecții includ 292.169 observații. Alte 109.256 rămân izolate. Aceste valori nu estimează direct numărul de incendii.
+
+Codul FA include anul inițial și poziția primei detecții în seria de tip 0 ordonată după UTC, platformă, latitudine și longitudine. Identificatorul este specific acestei revizii. Filtrarea după anul inițial sau oricare dintre teritoriile implicate păstrează grupurile întregi. Totalurile județene se pot suprapune. Centrele de pe hartă sunt medii ale coordonatelor geografice.
+
+### Timp, geometrie și putere radiativă
+
+Redarea cumulativă avansează cu un pas pentru fiecare minut UTC distinct observat. Pauzele fără date nu se interpolează. Intervalul observat poate fi zero. O achiziție este definită operațional printr-o pereche satelit–minut. O singură trecere poate include mai multe minute. Graficul folosește timpul real și prezintă maximul, media aritmetică sau suma FRP pe achiziție în MW. Media din fișă folosește toate detecțiile grupului. Diferențele dintre senzori și numărul pixelilor afectează comparațiile.
+
+Diametrul este cea mai mare distanță între centre. Conturul concav GEOS folosește raportul 0,35 fără goluri. Elipsa se centrează pe media pozițiilor în EPSG:3035, cu axele principale ale covarianței populației și semiaxe de o abatere standard. La afișare elipsa folosește o aproximare locală în coordonate geografice. Formele descriu întregul grup, inclusiv în timpul redării. Se omit formele degenerate, invalide și cu semiaxa mică estimată sub 1 m. Niciuna nu delimitează suprafața arsă.
+
+### Sensibilitate și interpretare
+
+Comparația interactivă combină 1, 1,5 și 2 km cu 6, 12 și 24 de ore. Regruparea națională include și punctele inițial izolate. Se afișează reuniunea tuturor componentelor care conțin măcar un membru inițial, inclusiv componentele cu un singur punct. Culorile au sens doar în scenariul afișat. Fișa și exporturile descriu grupul de bază. Stabilitatea cere aceiași membri la ambele extreme. Filtrul prudent reține grupurile stabile cu cel puțin două achiziții, interval de cel mult 12 ore și diametru de cel mult 3 km. Selecția favorizează observările repetate. Validarea față de evenimente independente rămâne necesară.
+
+Pentru contextul episodului din Delta Dunării, vezi figurile 3 și 5 din Budileanu M, Serban ID, Constantinescu S (2025). [A paradigm shift in monitoring the Danube Delta (Romania): Insights from Earth Observation Data](https://doi.org/10.3897/saddi.30.160580). *Scientific Annals of the Danube Delta Institute* 30, 55–66. Articolul documentează activitatea din februarie 2025 prin mai multe surse de observare a Pământului. Unele observații FIRMS sunt comune celor două analize, iar corespondența individuală a grupurilor cu incendiile din teren rămâne incertă.
