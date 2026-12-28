@@ -281,3 +281,7 @@ select,input:not([type=checkbox],[type=search]){width:100%;min-width:0;backgroun
 @media(min-width:871px) and (max-width:1220px){#header nav .icon,#header .brand i{display:none}}
 @media(max-width:600px){#header nav .icon{display:none}#header .navlink{white-space:normal;line-height:1.15;text-align:center;min-width:0}#header nav{gap:2px}}
 @media(max-width:390px){#header .navlink{font-size:11px;padding-inline:0}#header nav .navlink:last-child{max-width:52px}}
+
+@media(min-width:871px) and (max-width:1650px){#header .stamp{display:none}#header nav{gap:2px}#header{gap:10px}#header .navlink{padding-inline:6px}}
+@media(min-width:871px) and (max-width:1050px){#header .navlink{font-size:13px;padding-inline:4px}#header{gap:6px;padding-inline:10px}}
+@media(max-width:470px){#header nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,1fr);height:60px;gap:0}#header .navlink,#header nav .navlink:last-child{max-width:none;font-size:12px;padding:0 2px;border-bottom-width:2px}:root{--header:120px}}

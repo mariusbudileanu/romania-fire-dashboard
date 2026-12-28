@@ -12,7 +12,7 @@
 
 **Cum se interpretează o detecție.** Aceeași sursă poate apărea în mai mulți pixeli sau la trecerile succesive ale sateliților. Printre surse se pot afla și instalații industriale. Din aceste date nu se pot deduce numărul incendiilor distincte, suprafața arsă sau durata lor. Atlasul nu oferă avertizări de urgență.
 
-## Seria de observații · v2.6.0
+## Seria de observații · v2.8.0
 
 Harta, graficele și exporturile folosesc aceeași serie de detecții. Observațiile standard NOAA-21 sunt disponibile din martie 2023. Pentru lunile recente, datele preliminare sunt înlocuite cu cele standard pe măsură ce NASA le publică și se verifică acoperirea. Consultați [metodologia](METHODOLOGY.md) înainte de a compara ani cu senzori diferiți.
 
@@ -24,13 +24,14 @@ Harta, graficele și exporturile folosesc aceeași serie de detecții. Observaț
 4. În **Calendar**, selectați o zi pentru a cartografia detecțiile sau o celulă de 5 × 5 km pentru a-i examina calendarul. Puteți compara frecvența observațiilor, zilele distincte, anii cu detecții și seria maximă de zile consecutive. Descărcați datele zilnice în CSV și grila în CSV sau GeoJSON.
 5. În [Surse, sezonalitate și tendințe](https://mariusbudileanu.github.io/romania-fire-dashboard/calendar.html?view=research), localizați celule cu surse termice statice, comparați profilurile sezoniere ale județelor și examinați tendințele pe grila de 5 km pentru un singur satelit. Rezultatele se pot descărca în CSV.
 6. În [Evenimente](https://mariusbudileanu.github.io/romania-fire-dashboard/events.html), explorați grupurile experimentale din 2000–2025. Alegeți un grup pentru redarea observațiilor, contur, elipsă, graficul FRP și comparația a nouă combinații de praguri. [Exemplu din Tulcea](https://mariusbudileanu.github.io/romania-fire-dashboard/events.html?event=FA2025-375896).
-7. În **Detecții recente**, verificați ora UTC a generării și fereastra afișată. Punctele provin dintr-un fișier actualizat periodic. Nu există un flux continuu în browser.
+7. În [Terenuri](https://mariusbudileanu.github.io/romania-fire-dashboard/land.html), analizați distribuția detecțiilor din 2018 pe cele 37 de clase CORINE prezente în România. Filtrați după județ, platformă, grupă sau clasă și descărcați selecția în CSV.
+8. În **Detecții recente**, verificați ora UTC a generării și fereastra afișată. Punctele provin dintr-un fișier actualizat periodic. Nu există un flux continuu în browser.
 
 Pentru a cita o analiză, păstrați legătura selecției, data actualizării, revizia Git a datelor și exportul. Linkul redeschide filtrele pe datele disponibile la momentul accesării. O actualizare poate modifica rezultatele aceleiași interogări.
 
 ## Surse și citare
 
-Versiunea arhivată a programului are următoarea referință. Pentru analizele din atlasul online indicați separat versiunea 2.6.0, data accesării și revizia datelor.
+Versiunea arhivată a programului are următoarea referință. Pentru analizele din atlasul online indicați separat versiunea 2.8.0, data accesării și revizia datelor.
 
 Budileanu, M. (2026). *FireAtlas România* (v2.1.1) [Software]. Zenodo. [10.5281/zenodo.25533771](https://doi.org/10.5281/zenodo.25533771)
 
