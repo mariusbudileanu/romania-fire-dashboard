@@ -1,6 +1,6 @@
 {
   "MODIS": {
-    "checked_utc": "2026-12-31T22:01:45Z",
+    "checked_utc": "2027-01-01T02:59:39Z",
     "months": {
       "2026-01": {
         "NRT": {
@@ -147,13 +147,21 @@
           "sha256": "ab7a5cea00f6517ec38eb17b2cebfc238747fe96cb278426dda1271d0b4c1ef9"
         },
         "active": "NRT"
+      },
+      "2027-01": {
+        "NRT": {
+          "file": "NRT/MODIS/2027-01.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "active": "NRT"
       }
     },
     "sp_available": "2026-10-31",
-    "through": "2026-12-31"
+    "through": "2027-01-01"
   },
   "VIIRS_NOAA20": {
-    "checked_utc": "2026-12-31T22:01:45Z",
+    "checked_utc": "2027-01-01T02:59:39Z",
     "months": {
       "2026-01": {
         "NRT": {
@@ -295,13 +303,21 @@
           "sha256": "7e57b9dd76f82eb6fae4d47206180d770481bb4329631e269d698cc4d6b03863"
         },
         "active": "NRT"
+      },
+      "2027-01": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA20/2027-01.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "active": "NRT"
       }
     },
     "sp_available": "2026-09-30",
-    "through": "2026-12-31"
+    "through": "2027-01-01"
   },
   "VIIRS_NOAA21": {
-    "checked_utc": "2026-12-31T22:01:45Z",
+    "checked_utc": "2027-01-01T02:59:39Z",
     "months": {
       "2026-01": {
         "NRT": {
@@ -443,13 +459,21 @@
           "sha256": "735a85064716fc2ec8ba95a4e1c58e2df2d82d0c50f2748724badd8d177e40fc"
         },
         "active": "NRT"
+      },
+      "2027-01": {
+        "NRT": {
+          "file": "NRT/VIIRS_NOAA21/2027-01.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "active": "NRT"
       }
     },
     "sp_available": "2026-09-30",
-    "through": "2026-12-31"
+    "through": "2027-01-01"
   },
   "VIIRS_SNPP": {
-    "checked_utc": "2026-12-31T22:01:45Z",
+    "checked_utc": "2027-01-01T02:59:39Z",
     "months": {
       "2026-01": {
         "NRT": {
@@ -591,9 +615,17 @@
           "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
         },
         "active": "NRT"
+      },
+      "2027-01": {
+        "NRT": {
+          "file": "NRT/VIIRS_SNPP/2027-01.csv",
+          "rows": 0,
+          "sha256": "c9f330d32ad3b15d435d40886850d169cb983ba0fa909e6f59d49779419199cc"
+        },
+        "active": "NRT"
       }
     },
     "sp_available": "2026-09-30",
-    "through": "2026-12-31"
+    "through": "2027-01-01"
   }
 }
