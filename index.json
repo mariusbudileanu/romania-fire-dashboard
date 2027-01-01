@@ -1,6 +1,6 @@
 {
   "MODIS": {
-    "checked_utc": "2027-01-01T02:59:39Z",
+    "checked_utc": "2027-01-01T13:03:12Z",
     "months": {
       "2026-01": {
         "NRT": {
@@ -161,7 +161,7 @@
     "through": "2027-01-01"
   },
   "VIIRS_NOAA20": {
-    "checked_utc": "2027-01-01T02:59:39Z",
+    "checked_utc": "2027-01-01T13:03:12Z",
     "months": {
       "2026-01": {
         "NRT": {
@@ -317,7 +317,7 @@
     "through": "2027-01-01"
   },
   "VIIRS_NOAA21": {
-    "checked_utc": "2027-01-01T02:59:39Z",
+    "checked_utc": "2027-01-01T13:03:12Z",
     "months": {
       "2026-01": {
         "NRT": {
@@ -473,7 +473,7 @@
     "through": "2027-01-01"
   },
   "VIIRS_SNPP": {
-    "checked_utc": "2027-01-01T02:59:39Z",
+    "checked_utc": "2027-01-01T13:03:12Z",
     "months": {
       "2026-01": {
         "NRT": {
